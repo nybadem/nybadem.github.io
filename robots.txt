@@ -1,0 +1,4 @@
+# Place this file at the root of the nybadem.github.io repository
+User-agent: *
+Disallow: /7thgrade/
+Disallow: /8thgrade/

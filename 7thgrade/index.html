@@ -1,0 +1,779 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Unit Presentation Repository</title>
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+  <meta name="theme-color" content="#c4a3ef">
+  <style>
+    :root {
+      --sky-top: #eadcfd;
+      --sky-bottom: #b28be6;
+      --accent: #7b4bc9;
+      --accent-rgb: 123, 75, 201;
+      --sub: #4b2a7f;
+      --heading: #2b1650;
+      --shadow-rgb: 75, 40, 130;
+    }
+
+    html, body {
+      margin: 0;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    body {
+      background: linear-gradient(180deg, var(--sky-top), var(--sky-bottom));
+      font-family: "Segoe UI", "Trebuchet MS", system-ui, -apple-system, Roboto, sans-serif;
+      color: var(--heading);
+    }
+
+    /* Animated background waves and bubbles */
+    .bg,
+    .bg-bubbles {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .wave {
+      will-change: transform;
+    }
+
+    .w1 {
+      animation: drift 22s linear infinite;
+    }
+
+    .w2 {
+      animation: drift 30s linear infinite reverse;
+    }
+
+    .w3 {
+      animation: drift 40s linear infinite;
+    }
+
+    .bubble {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: rise var(--d, 18s) ease-in-out var(--delay, 0s) infinite;
+    }
+
+    @keyframes drift {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-1440px); }
+    }
+
+    @keyframes rise {
+      0%   { transform: translate(0, 0); opacity: 0; }
+      12%  { opacity: 0.35; }
+      50%  { transform: translate(14px, -460px); opacity: 0.35; }
+      88%  { opacity: 0.35; }
+      100% { transform: translate(-10px, -940px); opacity: 0; }
+    }
+
+    /* Page grid */
+    .page {
+      position: relative;
+      z-index: 1;
+      height: 100vh;
+      height: 100dvh;
+      box-sizing: border-box;
+      display: grid;
+      grid-template-rows: minmax(0, 64fr) minmax(0, 36fr);
+      padding: 3dvh 6vw calc(1dvh + env(safe-area-inset-bottom));
+      gap: 1.5dvh;
+    }
+
+    /* Frosted glass panel */
+    .panel {
+      background: rgba(255, 255, 255, 0.55);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      border-radius: 22px;
+      box-shadow: 0 12px 32px rgba(var(--shadow-rgb), 0.18);
+      box-sizing: border-box;
+      min-height: 0;
+      display: grid;
+      grid-template-rows: repeat(10, minmax(0, 1fr));
+      gap: 0.8dvh;
+      padding: 1.6dvh;
+      animation: panel-in 0.6s ease-out both;
+    }
+
+    @keyframes panel-in {
+      from {
+        opacity: 0;
+        transform: translateY(16px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    noscript {
+      grid-row: 1 / -1;
+      align-self: center;
+    }
+
+    .status {
+      grid-row: 1 / -1;
+      align-self: center;
+      text-align: center;
+      margin: 0;
+      padding: 0 5%;
+      font-size: clamp(0.9rem, 2.4dvh, 1.2rem);
+      font-weight: 600;
+      color: var(--heading);
+    }
+
+    noscript .status {
+      color: #8b1a1a;
+      font-weight: 700;
+    }
+
+    .retry-btn {
+      display: inline-block;
+      margin-top: 0.8em;
+      padding: 0.45em 1.1em;
+      font: inherit;
+      font-weight: 600;
+      color: var(--heading);
+      background: #fff;
+      border: 1px solid rgba(var(--accent-rgb), 0.35);
+      border-radius: 12px;
+      box-shadow: 0 2px 6px rgba(var(--shadow-rgb), 0.12);
+      cursor: pointer;
+    }
+
+    .retry-btn:hover,
+    .retry-btn:active {
+      background: rgba(var(--accent-rgb), 0.12);
+    }
+
+    .retry-btn:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Loading skeletons */
+    .skeleton {
+      min-height: 0;
+      border-radius: 14px;
+      background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.45) 25%,
+        rgba(255, 255, 255, 0.88) 50%,
+        rgba(255, 255, 255, 0.45) 75%
+      );
+      background-size: 200% 100%;
+      animation: shimmer 1.2s linear infinite;
+    }
+
+    @keyframes shimmer {
+      from { background-position: 200% 0; }
+      to   { background-position: -200% 0; }
+    }
+
+    /* File links */
+    a.file {
+      display: flex;
+      align-items: center;
+      gap: 0.65em;
+      min-height: 0;
+      background: #fff;
+      border: 1px solid rgba(var(--accent-rgb), 0.25);
+      border-radius: 14px;
+      box-shadow: 0 2px 6px rgba(var(--shadow-rgb), 0.12);
+      padding: 0 3.5%;
+      color: var(--heading);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: clamp(0.68rem, 1.9dvh, 1.15rem);
+      line-height: 1.12;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+      animation: pop-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+      animation-delay: calc(var(--i, 0) * 70ms + 0.25s);
+    }
+
+    @keyframes pop-in {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    a.file:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(var(--shadow-rgb), 0.2);
+    }
+
+    a.file:hover .open-arrow {
+      transform: translate(2px, -2px);
+    }
+
+    a.file:active {
+      transform: scale(0.97);
+    }
+
+    a.file:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .doc-icon {
+      flex: none;
+      height: 1.55em;
+      width: auto;
+      display: block;
+    }
+
+    .name {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: break-word;
+    }
+
+    .open-arrow {
+      flex: none;
+      margin-left: auto;
+      width: 1.05em;
+      height: 1.05em;
+      color: var(--accent);
+      transition: transform 0.2s ease;
+    }
+
+    /* Hero section */
+    .hero {
+      position: relative;
+      min-height: 0;
+    }
+
+    .hero h1 {
+      position: relative;
+      z-index: 1;
+      margin: 0;
+      color: var(--heading);
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.02;
+      text-shadow: 0 2px 0 rgba(255, 255, 255, 0.6);
+      font-size: clamp(1.8rem, min(11vw, 6.5dvh), 4.2rem);
+      animation: hero-in 0.6s 0.1s ease-out both;
+    }
+
+    .hero .grade {
+      position: relative;
+      z-index: 1;
+      margin: 0.15em 0 0;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.02em;
+      text-shadow: 0 2px 0 rgba(255, 255, 255, 0.6);
+      font-size: clamp(1rem, min(5.5vw, 3dvh), 1.8rem);
+      animation: hero-in 0.6s 0.2s ease-out both;
+    }
+
+    .swoosh {
+      position: relative;
+      z-index: 1;
+      display: block;
+      width: clamp(120px, 44vw, 250px);
+      height: auto;
+      margin: 0.25dvh 0 0;
+    }
+
+    .swoosh path {
+      stroke: var(--accent);
+      stroke-dasharray: 240;
+      stroke-dashoffset: 240;
+      animation: draw 1s 0.5s ease-out forwards;
+    }
+
+    .hero .sub {
+      position: relative;
+      z-index: 1;
+      margin: 0.35em 0 0;
+      font-weight: 600;
+      color: var(--sub);
+      font-size: clamp(0.85rem, min(4vw, 2.3dvh), 1.3rem);
+      animation: hero-in 0.6s 0.3s ease-out both;
+    }
+
+    @keyframes hero-in {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    @keyframes draw {
+      to { stroke-dashoffset: 0; }
+    }
+
+    /* Student illustration */
+    .student {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      height: min(74%, 48vw);
+      aspect-ratio: 300 / 240;
+      width: auto;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .student .upper,
+    .student .head,
+    .student .eye,
+    .student .hand,
+    .student .glow,
+    .student .float-doc {
+      transform-box: fill-box;
+    }
+
+    .student .upper {
+      transform-origin: center bottom;
+      animation: breathe 3.6s ease-in-out infinite;
+    }
+
+    .student .head {
+      transform-origin: 50% 100%;
+      animation: head-tilt 7s ease-in-out infinite;
+    }
+
+    .student .eye {
+      transform-origin: center;
+      animation: blink 5s ease-in-out infinite;
+    }
+
+    .student .hand {
+      transform-origin: center;
+      animation: type-tap 0.35s ease-in-out infinite alternate;
+    }
+
+    .student .glow {
+      animation: screen-glow 2.5s ease-in-out infinite;
+    }
+
+    .student .float-doc {
+      transform-origin: center;
+      animation: float-up 4.5s ease-in-out var(--fd, 0s) infinite;
+    }
+
+    @keyframes breathe {
+      0%, 100% { transform: translateY(0); }
+      50%      { transform: translateY(-1.5px); }
+    }
+
+    @keyframes head-tilt {
+      0%, 100% { transform: rotate(-2deg); }
+      50%      { transform: rotate(2deg); }
+    }
+
+    @keyframes blink {
+      0%, 93%, 100% { transform: scaleY(1); }
+      95.5%         { transform: scaleY(0.1); }
+    }
+
+    @keyframes type-tap {
+      from { transform: translateY(0); }
+      to   { transform: translateY(-1.5px); }
+    }
+
+    @keyframes screen-glow {
+      0%, 100% { opacity: 0.4; }
+      50%      { opacity: 0.9; }
+    }
+
+    @keyframes float-up {
+      0%   { transform: translateY(0) rotate(-6deg); opacity: 0; }
+      20%  { opacity: 0.95; }
+      80%  { opacity: 0.9; }
+      100% { transform: translateY(-50px) rotate(8deg); opacity: 0; }
+    }
+
+    @media (orientation: landscape) and (min-aspect-ratio: 4/3) {
+      .page {
+        grid-template-rows: none;
+        grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
+        gap: 4vw;
+        padding: 4dvh 4vw;
+      }
+
+      .hero {
+        text-align: center;
+      }
+
+      .hero h1 {
+        font-size: clamp(2rem, min(6vw, 13dvh), 6rem);
+      }
+
+      .hero .grade {
+        font-size: clamp(1.1rem, min(2.6vw, 5dvh), 2.4rem);
+      }
+
+      .swoosh {
+        width: clamp(160px, 24vw, 340px);
+        margin-inline: auto;
+      }
+
+      .hero .sub {
+        font-size: clamp(0.9rem, min(1.8vw, 3.5dvh), 1.5rem);
+      }
+
+      .student {
+        height: min(58%, 30vw);
+      }
+
+      a.file {
+        font-size: clamp(0.8rem, 2.4dvh, 1.2rem);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <svg class="bg" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 1440 900">
+    <g class="wave w1" fill="#ffffff" opacity="0.28">
+      <path d="M 0 615 C 240 615, 480 545, 720 545 C 960 545, 1200 615, 1440 615 C 1680 615, 1920 545, 2160 545 C 2400 545, 2640 615, 2880 615 L 2880 920 L 0 920 Z"/>
+    </g>
+    <g class="wave w2" fill="#ffffff" opacity="0.18">
+      <path d="M 0 685 C 240 685, 480 750, 720 750 C 960 750, 1200 685, 1440 685 C 1680 685, 1920 750, 2160 750 C 2400 750, 2640 685, 2880 685 L 2880 920 L 0 920 Z"/>
+    </g>
+    <g class="wave w3" fill="#ffffff" opacity="0.12">
+      <path d="M 0 775 C 240 775, 480 725, 720 725 C 960 725, 1200 775, 1440 775 C 1680 775, 1920 725, 2160 725 C 2400 725, 2640 775, 2880 775 L 2880 920 L 0 920 Z"/>
+    </g>
+  </svg>
+
+  <svg class="bg-bubbles" aria-hidden="true" preserveAspectRatio="xMidYMid slice" viewBox="0 0 1440 900">
+    <g fill="#ffffff">
+      <circle class="bubble" cx="110" cy="915" r="8"  style="--d:16s; --delay:-3s"/>
+      <circle class="bubble" cx="290" cy="925" r="14" style="--d:22s; --delay:-11s"/>
+      <circle class="bubble" cx="480" cy="910" r="6"  style="--d:14s; --delay:-7s"/>
+      <circle class="bubble" cx="690" cy="930" r="18" style="--d:26s; --delay:-18s"/>
+      <circle class="bubble" cx="890" cy="918" r="10" style="--d:19s; --delay:-5s"/>
+      <circle class="bubble" cx="1090" cy="922" r="15" style="--d:24s; --delay:-14s"/>
+      <circle class="bubble" cx="1270" cy="912" r="7"  style="--d:15s; --delay:-9s"/>
+      <circle class="bubble" cx="1390" cy="926" r="12" style="--d:20s; --delay:-16s"/>
+    </g>
+  </svg>
+
+  <main class="page">
+    <section class="panel" id="links" aria-live="polite">
+      <noscript><p class="status">JavaScript is turned off. Please enable JavaScript in your browser settings to see the presentation files.</p></noscript>
+      <p class="status" id="status" hidden>Loading…</p>
+    </section>
+
+    <header class="hero">
+      <h1>English<br>Presentations</h1>
+      <p class="grade">7th Grade</p>
+      <svg class="swoosh" viewBox="0 0 220 16" aria-hidden="true">
+        <path d="M 4 11 Q 108 2, 216 9" fill="none" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+      <p class="sub">Click on a File to Download</p>
+
+      <svg class="student" viewBox="0 0 300 240" aria-hidden="true">
+        <!-- Floor shadow -->
+        <ellipse cx="152" cy="226" rx="116" ry="9" fill="rgba(11,59,74,0.15)"/>
+
+        <!-- Chair -->
+        <path d="M 244 150 L 248 224" stroke="#b07a48" stroke-width="9" stroke-linecap="round"/>
+        <path d="M 196 164 L 196 224" stroke="#b07a48" stroke-width="9" stroke-linecap="round"/>
+        <path d="M 244 102 Q 250 130 244 160" stroke="#d39a64" stroke-width="13" stroke-linecap="round" fill="none"/>
+        <rect x="184" y="154" width="68" height="14" rx="7" fill="#d39a64"/>
+        <rect x="184" y="162" width="68" height="6" rx="3" fill="#b07a48"/>
+
+        <!-- Student legs & sneakers -->
+        <path d="M 206 154 L 166 158 Q 154 160 154 174 L 152 212" stroke="#223146" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <path d="M 134 216 Q 134 206 148 206 L 162 206 Q 166 206 166 218 L 134 218 Z" fill="#e2e5ea"/>
+        <rect x="134" y="216" width="32" height="4" rx="2" fill="#3d5afe"/>
+
+        <path d="M 218 152 L 176 156 Q 163 158 163 173 L 164 214" stroke="#2c3e57" stroke-width="19" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <path d="M 142 220 Q 142 208 158 208 L 175 208 Q 179 208 179 220 L 142 220 Z" fill="#f2f2f2"/>
+        <path d="M 142 220 L 179 220 L 179 224 L 142 224 Z" fill="#3d5afe"/>
+        <path d="M 152 213 L 165 213" stroke="#3d5afe" stroke-width="2.5" stroke-linecap="round"/>
+
+        <!-- Upper body (animated breathing, head tilt, blink, typing hand) -->
+        <g class="upper">
+          <path d="M 202 106 Q 186 128 160 128" stroke="#26727d" stroke-width="13" stroke-linecap="round" fill="none"/>
+          <path d="M 194 96 C 194 84, 224 84, 228 102 L 234 148 C 235 156, 226 160, 212 160 L 194 158 C 188 158, 186 150, 188 138 Z" fill="#2f8f9d"/>
+          <path d="M 214 96 C 224 102, 228 124, 228 154 L 214 156 C 218 134, 216 112, 206 96 Z" fill="#26727d"/>
+          <path d="M 212 88 Q 228 88 228 102 Q 218 104 210 96 Z" fill="#26727d"/>
+
+          <!-- Front arm & typing hand -->
+          <path d="M 208 104 L 196 128 Q 192 135 182 134 L 160 132" stroke="#2f8f9d" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <g class="hand">
+            <ellipse cx="155" cy="132" rx="7" ry="4.5" fill="#c68642"/>
+          </g>
+
+          <!-- Head -->
+          <g class="head">
+            <rect x="196" y="75" width="14" height="18" rx="6" fill="#b87838"/>
+            <circle cx="198" cy="62" r="22" fill="#c68642"/>
+            <ellipse cx="187" cy="68" rx="4.5" ry="2.5" fill="#e07a6c" opacity="0.45"/>
+            <ellipse class="eye" cx="185" cy="60" rx="2.3" ry="3.2" fill="#2b2118"/>
+            <path d="M 181 53 Q 185 51 189 53" stroke="#2b2118" stroke-width="2" stroke-linecap="round" fill="none"/>
+            <path d="M 180 71 Q 185 74 190 71" stroke="#6d3f1d" stroke-width="2" stroke-linecap="round" fill="none"/>
+            <path d="M 176 54 C 174 40, 186 34, 202 35 C 218 36, 226 48, 224 66 C 223 76, 216 80, 210 78 C 206 76, 207 66, 205 58 C 202 52, 192 50, 182 52 C 179 53, 177 55, 176 54 Z" fill="#2b2118"/>
+            <circle cx="206" cy="64" r="4.8" fill="#c68642"/>
+            <path d="M 205 62 Q 207 64 205 66" stroke="#a66b2e" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+          </g>
+        </g>
+
+        <!-- Desk -->
+        <path d="M 52 146 L 44 224" stroke="#b07a48" stroke-width="11" stroke-linecap="round"/>
+        <path d="M 156 146 L 164 224" stroke="#b07a48" stroke-width="11" stroke-linecap="round"/>
+        <rect x="34" y="136" width="144" height="14" rx="7" fill="#d39a64"/>
+        <rect x="36" y="144" width="140" height="6" rx="3" fill="#b07a48"/>
+
+        <!-- Laptop -->
+        <polygon points="94,92 124,96 132,132 104,132" fill="#334155"/>
+        <polygon points="97,95 121,98 128,129 106,129" fill="#e9fbff"/>
+        <polygon class="glow" points="97,95 121,98 128,129 106,129" fill="#ffffff" opacity="0.5"/>
+        <g transform="translate(107,104) rotate(8)">
+          <rect width="12" height="15" rx="1.5" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.8"/>
+          <rect width="12" height="4.5" rx="1" fill="#e5484d"/>
+        </g>
+        <rect x="104" y="131" width="52" height="5" rx="2.5" fill="#475569"/>
+
+        <!-- Floating PDF documents above laptop -->
+        <g class="float-doc" style="--fd: 0s">
+          <g transform="translate(96, 76)">
+            <rect width="14" height="18" rx="2" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.8"/>
+            <rect width="14" height="5" rx="1.5" fill="#e5484d"/>
+            <line x1="3" y1="9" x2="11" y2="9" stroke="#94a3b8" stroke-width="1.2" stroke-linecap="round"/>
+            <line x1="3" y1="13" x2="9" y2="13" stroke="#94a3b8" stroke-width="1.2" stroke-linecap="round"/>
+          </g>
+        </g>
+        <g class="float-doc" style="--fd: 1.5s">
+          <g transform="translate(115, 72)">
+            <rect width="14" height="18" rx="2" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.8"/>
+            <rect width="14" height="5" rx="1.5" fill="#e5484d"/>
+            <line x1="3" y1="9" x2="11" y2="9" stroke="#94a3b8" stroke-width="1.2" stroke-linecap="round"/>
+            <line x1="3" y1="13" x2="9" y2="13" stroke="#94a3b8" stroke-width="1.2" stroke-linecap="round"/>
+          </g>
+        </g>
+        <g class="float-doc" style="--fd: 3s">
+          <g transform="translate(132, 78)">
+            <rect width="14" height="18" rx="2" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.8"/>
+            <rect width="14" height="5" rx="1.5" fill="#e5484d"/>
+            <line x1="3" y1="9" x2="11" y2="9" stroke="#94a3b8" stroke-width="1.2" stroke-linecap="round"/>
+            <line x1="3" y1="13" x2="9" y2="13" stroke="#94a3b8" stroke-width="1.2" stroke-linecap="round"/>
+          </g>
+        </g>
+      </svg>
+    </header>
+  </main>
+
+  <template id="icon-tpl">
+    <svg class="doc-icon" viewBox="0 0 24 28" aria-hidden="true">
+      <path d="M 3 2 H 15 L 21 8 V 25 A 2 2 0 0 1 19 27 H 3 A 2 2 0 0 1 1 25 V 4 A 2 2 0 0 1 3 2 Z" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.2"/>
+      <path d="M 15 2 V 8 H 21 Z" fill="#cbd5e1"/>
+      <rect x="2" y="13" width="18" height="9" rx="2" fill="#e5484d"/>
+      <text x="11" y="19.8" text-anchor="middle" fill="#ffffff" font-size="6.4" font-weight="800" font-family="system-ui, sans-serif">PDF</text>
+    </svg>
+    <svg class="open-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M 5 11 L 12 4"/>
+      <path d="M 6.5 4 H 12 V 9.5"/>
+    </svg>
+  </template>
+
+  <script>
+    (function () {
+      const OWNER = 'nybadem', REPO = 'nybadem.github.io', MAX_LINKS = 10, CACHE_MINUTES = 10;
+
+      const panel = document.getElementById('links');
+      const statusEl = document.getElementById('status');
+      const iconTpl = document.getElementById('icon-tpl');
+
+      const parts = location.pathname.split('/').filter(Boolean);
+      if (parts.length && /\.html$/i.test(parts[parts.length - 1])) {
+        parts.pop();
+      }
+      const folder = parts.join('/');
+      const apiPath = folder ? folder + '/pdfs' : 'pdfs';
+      const onGitHub = location.hostname.endsWith('.github.io');
+      const cacheKey = 'pdfList:' + folder;
+
+      function showSkeletons() {
+        const frag = document.createDocumentFragment();
+        for (let i = 0; i < 4; i++) {
+          const sk = document.createElement('div');
+          sk.className = 'skeleton';
+          sk.setAttribute('aria-hidden', 'true');
+          frag.appendChild(sk);
+        }
+        panel.appendChild(frag);
+      }
+
+      function clearSkeletons() {
+        const list = panel.querySelectorAll('.skeleton');
+        for (let i = 0; i < list.length; i++) {
+          list[i].remove();
+        }
+      }
+
+      function readCache() {
+        try {
+          const raw = localStorage.getItem(cacheKey);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed.t === 'number' && Array.isArray(parsed.names)) {
+            return parsed;
+          }
+        } catch (e) {}
+        return null;
+      }
+
+      function writeCache(names) {
+        try {
+          localStorage.setItem(cacheKey, JSON.stringify({ t: Date.now(), names: names }));
+        } catch (e) {}
+      }
+
+      async function fetchNames() {
+        if (onGitHub) {
+          const url = 'https://api.github.com/repos/' + OWNER + '/' + REPO + '/contents/' + apiPath;
+          const res = await fetch(url, { headers: { Accept: 'application/vnd.github+json' } });
+          if (res.status === 404) return [];
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const items = await res.json();
+          if (!Array.isArray(items)) return [];
+          return items
+            .filter(function (f) { return f && f.type === 'file' && /\.pdf$/i.test(f.name); })
+            .map(function (f) { return f.name; });
+        }
+
+        try {
+          const res = await fetch('pdfs/');
+          if (!res.ok) return [];
+          const html = await res.text();
+          const doc = new DOMParser().parseFromString(html, 'text/html');
+          const names = [];
+          const anchors = doc.querySelectorAll('a[href]');
+          for (let i = 0; i < anchors.length; i++) {
+            const href = anchors[i].getAttribute('href') || '';
+            const clean = href.split(/[?#]/)[0];
+            if (!/\.pdf$/i.test(clean)) continue;
+            const seg = clean.split('/').filter(Boolean).pop();
+            if (seg) names.push(decodeURIComponent(seg));
+          }
+          return names;
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function showError() {
+        clearSkeletons();
+        statusEl.textContent = "Couldn't load the files right now. Please try again in a few minutes.";
+        const br = document.createElement('br');
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'retry-btn';
+        btn.textContent = 'Try again';
+        btn.addEventListener('click', function () { location.reload(); });
+        statusEl.appendChild(br);
+        statusEl.appendChild(btn);
+        statusEl.hidden = false;
+      }
+
+      function render(names) {
+        clearSkeletons();
+
+        const sorted = names.slice().sort(function (a, b) {
+          return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
+        });
+        if (sorted.length > MAX_LINKS) {
+          console.warn('Found ' + sorted.length + ' PDF files; showing only the first ' + MAX_LINKS + '.');
+        }
+        const shown = sorted.slice(0, MAX_LINKS);
+
+        if (shown.length === 0) {
+          statusEl.textContent = 'No presentations have been uploaded yet.';
+          statusEl.hidden = false;
+          return;
+        }
+
+        const frag = document.createDocumentFragment();
+        for (let i = 0; i < shown.length; i++) {
+          const fileName = shown[i];
+          const display = fileName.replace(/\.pdf$/i, '').replace(/_+/g, ' ').trim();
+
+          const a = document.createElement('a');
+          a.className = 'file';
+          a.href = 'pdfs/' + encodeURIComponent(fileName);
+          a.target = '_blank';
+          a.rel = 'noopener nofollow';
+          a.title = display;
+          a.style.setProperty('--i', i);
+
+          const icons = iconTpl.content.cloneNode(true);
+          const docIcon = icons.firstElementChild;
+          const arrowIcon = icons.lastElementChild;
+
+          const span = document.createElement('span');
+          span.className = 'name';
+          span.textContent = display;
+
+          a.appendChild(docIcon);
+          a.appendChild(span);
+          a.appendChild(arrowIcon);
+          frag.appendChild(a);
+        }
+
+        statusEl.hidden = true;
+        panel.appendChild(frag);
+      }
+
+      async function init() {
+        const maxAge = CACHE_MINUTES * 60 * 1000;
+        const cached = onGitHub ? readCache() : null;
+        if (cached && (Date.now() - cached.t) < maxAge) {
+          render(cached.names);
+          return;
+        }
+
+        showSkeletons();
+
+        try {
+          const names = await fetchNames();
+          if (onGitHub) writeCache(names);
+          render(names);
+        } catch (err) {
+          if (cached) {
+            render(cached.names);
+          } else {
+            showError();
+          }
+        }
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
