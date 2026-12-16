@@ -659,6 +659,19 @@
           const url = 'https://api.github.com/repos/' + OWNER + '/' + REPO + '/contents/' + apiPath;
           const res = await fetch(url, { headers: { Accept: 'application/vnd.github+json' } });
           if (res.status === 404) return [];
+          const remaining = res.headers.get('x-ratelimit-remaining');
+          const retryAfter = res.headers.get('retry-after');
+          if (res.status === 429 || (res.status === 403 && (remaining === '0' || retryAfter))) {
+            const err = new Error('rate-limited');
+            err.rateLimited = true;
+            const reset = Number(res.headers.get('x-ratelimit-reset'));
+            if (retryAfter && !isNaN(Number(retryAfter))) {
+              err.resetAt = Date.now() + Number(retryAfter) * 1000;
+            } else if (reset) {
+              err.resetAt = reset * 1000;
+            }
+            throw err;
+          }
           if (!res.ok) throw new Error('HTTP ' + res.status);
           const items = await res.json();
           if (!Array.isArray(items)) return [];
@@ -687,22 +700,46 @@
         }
       }
 
-      function showError() {
-        clearSkeletons();
-        statusEl.textContent = "Couldn't load the files right now. Please try again in a few minutes.";
-        const br = document.createElement('br');
+      function appendRetryButton(label) {
+        statusEl.appendChild(document.createElement('br'));
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'retry-btn';
-        btn.textContent = 'Try again';
+        btn.textContent = label;
         btn.addEventListener('click', function () { location.reload(); });
-        statusEl.appendChild(br);
         statusEl.appendChild(btn);
         statusEl.hidden = false;
       }
 
+      function showError() {
+        clearSkeletons();
+        statusEl.removeAttribute('lang');
+        statusEl.textContent = "Couldn't load the files right now. Please try again in a few minutes.";
+        appendRetryButton('Try again');
+      }
+
+      function showRateLimitError(resetAt) {
+        clearSkeletons();
+        statusEl.lang = 'tr';
+        statusEl.textContent = '';
+
+        const strong = document.createElement('strong');
+        strong.textContent = 'Şu anda dosya listesine çok fazla istek gönderildi.';
+        statusEl.appendChild(strong);
+        statusEl.appendChild(document.createElement('br'));
+
+        const minutes = resetAt ? Math.max(1, Math.ceil((resetAt - Date.now()) / 60000)) : null;
+        const msg = minutes
+          ? 'Lütfen yaklaşık ' + minutes + ' dakika sonra tekrar deneyin.'
+          : 'Lütfen birkaç dakika sonra tekrar deneyin.';
+        statusEl.appendChild(document.createTextNode(msg));
+
+        appendRetryButton('Tekrar dene');
+      }
+
       function render(names) {
         clearSkeletons();
+        statusEl.removeAttribute('lang');
 
         const sorted = names.slice().sort(function (a, b) {
           return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
@@ -766,6 +803,8 @@
         } catch (err) {
           if (cached) {
             render(cached.names);
+          } else if (err && err.rateLimited) {
+            showRateLimitError(err.resetAt);
           } else {
             showError();
           }
