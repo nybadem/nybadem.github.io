@@ -150,8 +150,8 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: clamp(18px, 3vh, 32px);
-      padding: 32px;
+      gap: clamp(12px, 2.4vh, 28px);
+      padding: clamp(16px, 3vh, 32px);
       text-align: center;
       background:
         radial-gradient(circle at 50% 34%, rgba(35, 80, 66, 0.65) 0%, rgba(11, 20, 17, 0.94) 55%, #070C0A 100%);
@@ -199,6 +199,49 @@
       font-weight: 700;
       color: var(--amber-soft);
       letter-spacing: 0.01em;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(10, 26, 21, 0.85);
+      border: 2px solid rgba(242, 184, 59, 0.45);
+      border-radius: 999px;
+      padding: clamp(4px, 0.7vh, 7px);
+      gap: clamp(4px, 0.8vw, 8px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .mode-pill {
+      padding: clamp(7px, 1.3vh, 13px) clamp(14px, 2.2vw, 28px);
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--cream-muted);
+      font-size: clamp(13px, min(1.8vw, 3.6vh), 25px);
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: clamp(6px, 0.8vw, 10px);
+      white-space: nowrap;
+      transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .mode-pill svg {
+      width: clamp(15px, min(1.8vw, 3.5vh), 24px);
+      height: clamp(15px, min(1.8vw, 3.5vh), 24px);
+      flex-shrink: 0;
+    }
+
+    .mode-pill:hover:not(.active) {
+      color: var(--amber-soft);
+    }
+
+    .mode-pill.active {
+      background: var(--amber);
+      color: #11201A;
+      box-shadow: 0 4px 16px rgba(242, 184, 59, 0.32);
     }
 
     .play-btn {
@@ -761,6 +804,350 @@
       line-height: 1.15;
     }
 
+    /* ================= READING CHALLENGE STAGE ================= */
+    .reading-stage {
+      position: absolute;
+      top: 10.5%;
+      left: 3.5%;
+      right: 3.5%;
+      bottom: 13.5%;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: calc(var(--u) * 0.85);
+      opacity: 1;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .reading-stage.hidden-reveal {
+      opacity: 0;
+      transform: translateY(-10px);
+      pointer-events: none;
+    }
+
+    .reading-history {
+      display: flex;
+      flex-direction: column;
+      gap: calc(var(--u) * 0.48);
+    }
+
+    .rh-item {
+      background: rgba(10, 24, 19, 0.78);
+      border: 1.5px solid rgba(242, 184, 59, 0.28);
+      border-left: clamp(2.5px, calc(var(--u) * 0.24), 4.5px) solid rgba(242, 184, 59, 0.65);
+      border-radius: clamp(8px, calc(var(--u) * 0.75), 14px);
+      padding: calc(var(--u) * 0.42) calc(var(--u) * 1.0);
+      display: flex;
+      flex-direction: column;
+      gap: calc(var(--u) * 0.2);
+    }
+
+    .rh-en {
+      display: flex;
+      align-items: baseline;
+      gap: calc(var(--u) * 0.55);
+      font-size: clamp(11px, calc(var(--u) * 1.48), 29px);
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: 0.012em;
+      color: var(--cream);
+    }
+
+    .rh-tag {
+      flex-shrink: 0;
+      color: var(--amber);
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .rh-tr {
+      display: flex;
+      align-items: baseline;
+      gap: calc(var(--u) * 0.45);
+      font-size: clamp(10.5px, calc(var(--u) * 1.38), 27px);
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: 0.012em;
+      color: #A7F3D0;
+    }
+
+    .rh-check {
+      flex-shrink: 0;
+      color: #4ADE80;
+      font-weight: 900;
+    }
+
+    .reading-active-card {
+      background: rgba(11, 26, 21, 0.90);
+      border: clamp(1.5px, calc(var(--u) * 0.16), 3px) solid rgba(242, 184, 59, 0.82);
+      border-radius: clamp(10px, calc(var(--u) * 1.05), 20px);
+      padding: calc(var(--u) * 0.8) calc(var(--u) * 1.35);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: calc(var(--u) * 0.62);
+    }
+
+    .rc-en-row {
+      display: flex;
+      align-items: baseline;
+      gap: calc(var(--u) * 0.65);
+    }
+
+    .rc-tag {
+      flex-shrink: 0;
+      font-size: clamp(12.5px, calc(var(--u) * 1.95), 38px);
+      font-weight: 900;
+      color: var(--amber);
+      white-space: nowrap;
+    }
+
+    .rc-en-text {
+      font-size: clamp(13.5px, calc(var(--u) * 2.15), 42px);
+      font-weight: 800;
+      line-height: 1.24;
+      letter-spacing: 0.012em;
+      color: var(--cream);
+    }
+
+    .reading-stage .tr-word {
+      text-decoration: underline dotted rgba(242, 184, 59, 0.36);
+      text-underline-offset: 4px;
+    }
+
+    .rc-solved-tr {
+      display: flex;
+      align-items: center;
+      gap: calc(var(--u) * 0.7);
+      padding: calc(var(--u) * 0.65) calc(var(--u) * 1.15);
+      border-radius: clamp(9px, calc(var(--u) * 0.85), 16px);
+      background: rgba(16, 78, 42, 0.72);
+      border: clamp(1.5px, calc(var(--u) * 0.15), 2.5px) solid #86EFAC;
+      color: #ECFDF5;
+      font-size: clamp(12.5px, calc(var(--u) * 1.92), 37px);
+      font-weight: 800;
+      line-height: 1.24;
+      letter-spacing: 0.012em;
+      animation: trConfirmIn 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .rc-solved-badge {
+      width: clamp(20px, calc(var(--u) * 2.2), 42px);
+      height: clamp(20px, calc(var(--u) * 2.2), 42px);
+      border-radius: 50%;
+      background: #4ADE80;
+      color: #0B2216;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: clamp(12px, calc(var(--u) * 1.3), 24px);
+    }
+
+    .tr-choices-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: calc(var(--u) * 0.85);
+    }
+
+    .tr-choice-btn {
+      min-height: clamp(40px, calc(var(--u) * 5.6), 108px);
+      padding: calc(var(--u) * 0.62) calc(var(--u) * 1.05);
+      border-radius: clamp(10px, calc(var(--u) * 0.95), 18px);
+      border: clamp(1.5px, calc(var(--u) * 0.15), 2.5px) solid rgba(242, 184, 59, 0.58);
+      background: rgba(11, 26, 21, 0.92);
+      color: var(--cream);
+      font-size: clamp(11.5px, calc(var(--u) * 1.65), 32px);
+      font-weight: 700;
+      line-height: 1.24;
+      letter-spacing: 0.012em;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: calc(var(--u) * 0.72);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+      transition: transform 0.12s ease, background 0.14s ease, border-color 0.14s ease, opacity 0.18s ease;
+    }
+
+    .tr-choice-btn:hover:not(:disabled) {
+      background: rgba(242, 184, 59, 0.18);
+      border-color: var(--amber);
+      transform: translateY(-2px);
+    }
+
+    .tr-choice-btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .tr-choice-key {
+      flex-shrink: 0;
+      width: clamp(22px, calc(var(--u) * 2.4), 46px);
+      height: clamp(22px, calc(var(--u) * 2.4), 46px);
+      border-radius: 50%;
+      background: rgba(242, 184, 59, 0.2);
+      border: 1.5px solid var(--amber);
+      color: var(--amber);
+      font-size: clamp(11px, calc(var(--u) * 1.3), 25px);
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tr-choice-btn.is-wrong {
+      background: rgba(127, 29, 29, 0.42);
+      border-color: rgba(248, 113, 113, 0.58);
+      color: rgba(254, 226, 226, 0.56);
+      opacity: 0.62;
+      cursor: default;
+      box-shadow: none;
+      animation: wrongShake 0.36s ease;
+    }
+
+    .tr-choice-btn.is-wrong .tr-choice-key {
+      background: rgba(248, 113, 113, 0.25);
+      border-color: #FCA5A5;
+      color: #FCA5A5;
+    }
+
+    @keyframes wrongShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    @keyframes trConfirmIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes optionsReveal {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .reading-stage.is-compact {
+      gap: calc(var(--u) * 0.55);
+    }
+
+    .reading-stage.is-compact .reading-history {
+      gap: calc(var(--u) * 0.34);
+    }
+
+    .reading-stage.is-compact .rh-item {
+      padding: calc(var(--u) * 0.32) calc(var(--u) * 0.8);
+      gap: calc(var(--u) * 0.14);
+    }
+
+    .reading-stage.is-compact .rh-en {
+      font-size: clamp(10.5px, calc(var(--u) * 1.28), 25px);
+    }
+
+    .reading-stage.is-compact .rh-tr {
+      font-size: clamp(10px, calc(var(--u) * 1.2), 23px);
+    }
+
+    .reading-stage.is-compact .reading-active-card {
+      padding: calc(var(--u) * 0.58) calc(var(--u) * 1.05);
+      gap: calc(var(--u) * 0.44);
+    }
+
+    .reading-stage.is-compact .rc-tag {
+      font-size: clamp(11.5px, calc(var(--u) * 1.65), 32px);
+    }
+
+    .reading-stage.is-compact .rc-en-text {
+      font-size: clamp(12px, calc(var(--u) * 1.85), 36px);
+    }
+
+    .reading-stage.is-compact .rc-solved-tr {
+      padding: calc(var(--u) * 0.48) calc(var(--u) * 0.9);
+      font-size: clamp(11.5px, calc(var(--u) * 1.65), 32px);
+    }
+
+    .reading-stage.is-compact .tr-choices-grid {
+      gap: calc(var(--u) * 0.62);
+    }
+
+    .reading-stage.is-compact .tr-choice-btn {
+      min-height: clamp(34px, calc(var(--u) * 4.5), 86px);
+      padding: calc(var(--u) * 0.46) calc(var(--u) * 0.85);
+      font-size: clamp(10.5px, calc(var(--u) * 1.42), 27px);
+      line-height: 1.18;
+    }
+
+    .reading-stage.is-tight {
+      gap: calc(var(--u) * 0.4);
+    }
+
+    .reading-stage.is-tight .reading-history {
+      gap: calc(var(--u) * 0.24);
+    }
+
+    .reading-stage.is-tight .rh-item {
+      padding: calc(var(--u) * 0.24) calc(var(--u) * 0.68);
+      gap: calc(var(--u) * 0.1);
+    }
+
+    .reading-stage.is-tight .rh-en {
+      font-size: clamp(9.5px, calc(var(--u) * 1.12), 22px);
+      line-height: 1.15;
+    }
+
+    .reading-stage.is-tight .rh-tr {
+      font-size: clamp(9.5px, calc(var(--u) * 1.06), 21px);
+      line-height: 1.15;
+    }
+
+    .reading-stage.is-tight .reading-active-card {
+      padding: calc(var(--u) * 0.44) calc(var(--u) * 0.88);
+      gap: calc(var(--u) * 0.32);
+    }
+
+    .reading-stage.is-tight .rc-tag {
+      font-size: clamp(10.5px, calc(var(--u) * 1.45), 28px);
+    }
+
+    .reading-stage.is-tight .rc-en-text {
+      font-size: clamp(11px, calc(var(--u) * 1.6), 31px);
+      line-height: 1.16;
+    }
+
+    .reading-stage.is-tight .rc-solved-tr {
+      padding: calc(var(--u) * 0.36) calc(var(--u) * 0.78);
+      font-size: clamp(10.5px, calc(var(--u) * 1.42), 28px);
+      line-height: 1.16;
+    }
+
+    .reading-stage.is-tight .tr-choices-grid {
+      gap: calc(var(--u) * 0.46);
+    }
+
+    .reading-stage.is-tight .tr-choice-btn {
+      min-height: clamp(30px, calc(var(--u) * 3.8), 72px);
+      padding: calc(var(--u) * 0.36) calc(var(--u) * 0.72);
+      font-size: clamp(10px, calc(var(--u) * 1.24), 24px);
+      line-height: 1.14;
+    }
+
+    .bottom-clue-bar.options-hidden .options-dock,
+    .bottom-clue-bar.options-hidden .clue-bar-sep {
+      display: none;
+    }
+
+    .bottom-clue-bar.options-hidden {
+      justify-content: flex-end;
+    }
+
+    .options-dock.just-unlocked {
+      animation: optionsReveal 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
     /* ================= STATIC BOTTOM OPTIONS + NEXT CLUE BAR ================= */
     .bottom-clue-bar {
       position: absolute;
@@ -1270,6 +1657,41 @@
       font-weight: 700;
       color: var(--amber-soft);
       margin-top: 4px;
+    }
+
+    .summary-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(10px, 1.8vw, 18px);
+    }
+
+    .summary-actions .play-btn {
+      margin-top: 0;
+    }
+
+    .summary-home-btn {
+      padding: clamp(10px, 2.2vh, 22px) clamp(20px, 3.4vw, 40px);
+      border-radius: 999px;
+      border: 2.5px solid rgba(255, 253, 248, 0.65);
+      background: rgba(10, 26, 21, 0.84);
+      color: var(--cream);
+      font-size: clamp(16px, min(2.1vw, 4.4vh), 28px);
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .summary-home-btn:hover {
+      border-color: var(--amber);
+      background: rgba(22, 56, 46, 0.94);
+      transform: translateY(-2px);
+    }
+
+    .summary-home-btn:active {
+      transform: scale(0.97);
     }
 
     /* ================= CALIBRATION MODE ================= */
@@ -1850,6 +2272,23 @@
         <p class="start-sub">Wild Animals</p>
       </div>
 
+      <div class="mode-switch" role="radiogroup" aria-label="Quiz mode">
+        <button type="button" class="mode-pill active" id="modeVisualBtn" data-mode="visual" role="radio" aria-checked="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+          <span>Visual Clues</span>
+        </button>
+        <button type="button" class="mode-pill" id="modeReadingBtn" data-mode="reading" role="radio" aria-checked="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"></path>
+            <path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"></path>
+          </svg>
+          <span>Reading Challenge</span>
+        </button>
+      </div>
+
       <button type="button" class="play-btn" id="playBtn">
         <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path d="M6 4l15 8-15 8V4z"></path>
@@ -1959,6 +2398,10 @@
               <span>Fullscreen</span>
               <span id="menuFsState">OFF</span>
             </button>
+            <button type="button" class="tm-btn" id="menuModeToggle">
+              <span>Mode</span>
+              <span id="menuModeState">Visual</span>
+            </button>
             <button type="button" class="tm-btn" id="autoNextToggle">
               <span>Auto-Next</span>
               <span id="autoNextState">OFF</span>
@@ -1977,6 +2420,22 @@
         <aside class="clue-hud pos-top-left" id="clueHud" aria-live="polite">
           <div class="clue-list" id="clueList"></div>
         </aside>
+
+        <!-- READING CHALLENGE STAGE (NO VISUAL CLUES) -->
+        <section class="reading-stage hidden" id="readingStage" aria-live="polite">
+          <div class="reading-history hidden" id="readingHistory"></div>
+          <div class="reading-active-card" id="readingActiveCard">
+            <div class="rc-en-row">
+              <span class="rc-tag" id="rcTag">Clue 1:</span>
+              <span class="rc-en-text" id="rcEnText"></span>
+            </div>
+            <div class="rc-solved-tr hidden" id="rcSolvedTr">
+              <span class="rc-solved-badge" aria-hidden="true">&#10003;</span>
+              <span id="rcSolvedTrText"></span>
+            </div>
+          </div>
+          <div class="tr-choices-grid" id="trChoicesGrid"></div>
+        </section>
 
         <!-- STATIC BOTTOM OPTIONS + NEXT CLUE BAR -->
         <div class="bottom-clue-bar" id="bottomClueBar">
@@ -2074,7 +2533,10 @@
             <div class="stat-lbl">Correct</div>
           </div>
         </div>
-        <button type="button" class="play-btn" id="drillAgainBtn">Play Again</button>
+        <div class="summary-actions">
+          <button type="button" class="play-btn" id="drillAgainBtn">Play Again</button>
+          <button type="button" class="summary-home-btn" id="summaryHomeBtn">Start Screen</button>
+        </div>
       </div>
     </section>
 
@@ -2310,6 +2772,26 @@
         owl: "baykuş"
       };
 
+      const FUNCTION_WORD_GLOSSARY = {
+        it: "o",
+        its: "onun",
+        has: "sahiptir / vardır",
+        have: "sahiptir / vardır",
+        a: "bir",
+        an: "bir",
+        and: "ve",
+        but: "ama",
+        to: "için",
+        can: "-ebilir",
+        is: "-dir",
+        are: "-dirler",
+        they: "onlar",
+        their: "onların",
+        with: "ile",
+        in: "içinde",
+        on: "üstünde"
+      };
+
       const DEFAULT_ANIMALS = [
         {
           id: "lizard",
@@ -2323,6 +2805,12 @@
             {
               label: "Tail",
               text: "It has a very long, thin green tail.",
+              tr: "Çok uzun, ince ve yeşil bir kuyruğu vardır.",
+              trDistractors: [
+                "Çok kısa, kalın ve yeşil bir kuyruğu vardır.",
+                "Çok uzun, ince ve kahverengi bir boynu vardır.",
+                "Çok uzun, ince ve mavi bacakları vardır."
+              ],
               crop: { top: 46, right: 55, bottom: 15, left: 0 },
               clauses: [
                 { en: "It has", tr: "Onun ... vardır." },
@@ -2336,6 +2824,12 @@
             {
               label: "Leg & Claws",
               text: "It has short legs and small claws to climb rocks and trees.",
+              tr: "Kayalara ve ağaçlara tırmanmak için kısa bacakları ve küçük pençeleri vardır.",
+              trDistractors: [
+                "Ormanda hızlı koşmak için uzun bacakları ve büyük pençeleri vardır.",
+                "Nehirde kolay yüzmek için kısa bacakları ve büyük ayakları vardır.",
+                "Kayalarda rahat uyumak için uzun bacakları ve keskin dişleri vardır."
+              ],
               crop: { top: 53, right: 32, bottom: 14, left: 50 },
               clauses: [
                 {
@@ -2358,6 +2852,12 @@
             {
               label: "Head & Scales",
               text: "Small green and blue scales cover its head and body.",
+              tr: "Küçük yeşil ve mavi pullar başını ve vücudunu kaplar.",
+              trDistractors: [
+                "Büyük sarı ve mavi tüyler başını ve vücudunu kaplar.",
+                "Küçük yeşil ve siyah pullar sadece kuyruğunu kaplar.",
+                "Küçük kahverengi ve beyaz tüyler bacaklarını kaplar."
+              ],
               crop: { top: 24, right: 4, bottom: 48, left: 74 },
               clauses: [
                 {
@@ -2414,6 +2914,12 @@
             {
               label: "Feathers",
               text: "It has big feathers, but it cannot fly.",
+              tr: "Büyük tüyleri vardır ama uçamaz.",
+              trDistractors: [
+                "Küçük tüyleri vardır ve çok iyi uçar.",
+                "Büyük kanatları vardır ama koşamaz.",
+                "Büyük tüyleri vardır ama yüzemez."
+              ],
               crop: { top: 50, right: 16, bottom: 15, left: 66 },
               clauses: [
                 {
@@ -2431,6 +2937,12 @@
             {
               label: "Neck",
               text: "It has a very long, thin neck.",
+              tr: "Çok uzun ve ince bir boynu vardır.",
+              trDistractors: [
+                "Çok kısa ve kalın bir boynu vardır.",
+                "Çok uzun ve ince bir kuyruğu vardır.",
+                "Çok uzun ve ince bir gagası vardır."
+              ],
               crop: { top: 21, right: 51, bottom: 51, left: 39 },
               clauses: [
                 { en: "It has", tr: "Onun ... vardır." },
@@ -2444,6 +2956,12 @@
             {
               label: "Head & Beak",
               text: "It has a small head, big eyes and a short beak.",
+              tr: "Küçük bir başı, büyük gözleri ve kısa bir gagası vardır.",
+              trDistractors: [
+                "Büyük bir başı, küçük gözleri ve uzun bir gagası vardır.",
+                "Küçük bir başı, büyük kulakları ve uzun bir boynu vardır.",
+                "Küçük bir gövdesi, büyük gözleri ve kısa kanatları vardır."
+              ],
               crop: { top: 5, right: 50, bottom: 81, left: 38 },
               clauses: [
                 {
@@ -2500,7 +3018,7 @@
         }
       ];
 
-      const DRAFT_STORAGE_KEY = "apquiz_animals_draft_v5";
+      const DRAFT_STORAGE_KEY = "apquiz_animals_draft_v6";
 
       function cloneData(obj) {
         return JSON.parse(JSON.stringify(obj));
@@ -2531,6 +3049,10 @@
       /* ================= STATE ================= */
       const state = {
         screen: "start",
+        mode: "visual",
+        readingSubPhase: "translate",
+        readingChoices: [],
+        readingClueStates: [],
         deck: [],
         deckIndex: 0,
         drillCount: 0,
@@ -2562,6 +3084,8 @@
         rotateLandscapeBtn: $("rotateLandscapeBtn"),
         portraitStatus: $("portraitStatus"),
         startScreen: $("startScreen"),
+        modeVisualBtn: $("modeVisualBtn"),
+        modeReadingBtn: $("modeReadingBtn"),
         playBtn: $("playBtn"),
         startFsBtn: $("startFsBtn"),
         startCalBtn: $("startCalBtn"),
@@ -2587,12 +3111,22 @@
         scorePill: $("scorePill"),
         menuFsBtn: $("menuFsBtn"),
         menuFsState: $("menuFsState"),
+        menuModeToggle: $("menuModeToggle"),
+        menuModeState: $("menuModeState"),
         autoNextToggle: $("autoNextToggle"),
         autoNextState: $("autoNextState"),
         hudCalBtn: $("hudCalBtn"),
         homeBtn: $("homeBtn"),
         clueHud: $("clueHud"),
         clueList: $("clueList"),
+        readingStage: $("readingStage"),
+        readingHistory: $("readingHistory"),
+        readingActiveCard: $("readingActiveCard"),
+        rcTag: $("rcTag"),
+        rcEnText: $("rcEnText"),
+        rcSolvedTr: $("rcSolvedTr"),
+        rcSolvedTrText: $("rcSolvedTrText"),
+        trChoicesGrid: $("trChoicesGrid"),
         bottomClueBar: $("bottomClueBar"),
         clueDots: [$("dot0"), $("dot1"), $("dot2")],
         clueCountText: $("clueCountText"),
@@ -2621,6 +3155,7 @@
         sumScore: $("sumScore"),
         sumAccuracy: $("sumAccuracy"),
         drillAgainBtn: $("drillAgainBtn"),
+        summaryHomeBtn: $("summaryHomeBtn"),
         calModal: $("calibrationModal"),
         calPreviewToggle: $("calPreviewToggle"),
         calCloseBtn: $("calCloseBtn"),
@@ -2800,7 +3335,11 @@
         dom.videoStage.style.setProperty("--u", (rect.width / 100).toFixed(3) + "px");
         if (state.screen === "quiz") {
           if (state.phase === "clue") {
-            positionClueHudSafely(currentAnimal());
+            if (state.mode === "reading") {
+              syncReadingStageFit();
+            } else {
+              positionClueHudSafely(currentAnimal());
+            }
           } else if (state.phase === "reveal" && state.videoDocked && !state.infoHidden) {
             syncDockedVideoLayout();
           }
@@ -2907,7 +3446,7 @@
         }, 4000);
       }
 
-      function buildWordTokens(parentEl, text, wordMap, enclosingClauseEl) {
+      function buildWordTokens(parentEl, text, wordMap, enclosingClauseEl, wordOnly) {
         const parts = String(text || "").split(/(\s+)/);
         parts.forEach((part) => {
           if (!part) return;
@@ -2926,7 +3465,10 @@
           if (lead) parentEl.appendChild(document.createTextNode(lead));
 
           const key = normalizeLookupWord(core);
-          const wTr = (wordMap && wordMap[key]) || WORD_GLOSSARY[key] || "";
+          const wTr = (wordMap && wordMap[key])
+            || WORD_GLOSSARY[key]
+            || (wordOnly ? FUNCTION_WORD_GLOSSARY[key] : "")
+            || "";
           const span = document.createElement("span");
           span.className = "tr-word";
           span.textContent = core;
@@ -2934,6 +3476,12 @@
 
           span.addEventListener("click", (ev) => {
             ev.stopPropagation();
+            if (wordOnly) {
+              if (span.dataset.wordTr) {
+                showTranslationFor(span, span.dataset.wordTr, null);
+              }
+              return;
+            }
             const clauseEl = enclosingClauseEl || span.closest(".tr-clause");
             // Second tap on same highlighted word OR connector word with no standalone meaning -> expand to clause
             if (span.dataset.wordTr && trActiveEl !== span) {
@@ -2950,7 +3498,8 @@
         });
       }
 
-      function renderTranslatableText(container, text, clauses) {
+      function renderTranslatableText(container, text, clauses, opts) {
+        const wordOnly = !!(opts && opts.wordOnly);
         container.innerHTML = "";
         const normText = String(text || "").replace(/\s+/g, " ").trim();
         const joinedClauses = Array.isArray(clauses)
@@ -2960,15 +3509,19 @@
         if (Array.isArray(clauses) && clauses.length > 0 && joinedClauses === normText) {
           clauses.forEach((cl, idx) => {
             if (idx > 0) container.appendChild(document.createTextNode(" "));
-            const clSpan = document.createElement("span");
-            clSpan.className = "tr-clause";
-            if (cl.tr) clSpan.dataset.tr = cl.tr;
-            buildWordTokens(clSpan, cl.en, cl.words, clSpan);
-            container.appendChild(clSpan);
+            if (wordOnly) {
+              buildWordTokens(container, cl.en, cl.words, null, true);
+            } else {
+              const clSpan = document.createElement("span");
+              clSpan.className = "tr-clause";
+              if (cl.tr) clSpan.dataset.tr = cl.tr;
+              buildWordTokens(clSpan, cl.en, cl.words, clSpan, false);
+              container.appendChild(clSpan);
+            }
           });
         } else {
           // Fallback for teacher-edited clue text in Calibration Mode
-          buildWordTokens(container, normText, null, null);
+          buildWordTokens(container, normText, null, null, wordOnly);
         }
       }
 
@@ -3080,6 +3633,39 @@
         }
       });
 
+      /* ================= MODE HELPERS ================= */
+      function syncModeUI() {
+        const isReading = state.mode === "reading";
+        if (dom.modeVisualBtn) {
+          dom.modeVisualBtn.classList.toggle("active", !isReading);
+          dom.modeVisualBtn.setAttribute("aria-checked", String(!isReading));
+        }
+        if (dom.modeReadingBtn) {
+          dom.modeReadingBtn.classList.toggle("active", isReading);
+          dom.modeReadingBtn.setAttribute("aria-checked", String(isReading));
+        }
+        if (dom.menuModeState) {
+          dom.menuModeState.textContent = isReading ? "Reading" : "Visual";
+        }
+        if (dom.menuModeToggle) {
+          dom.menuModeToggle.classList.toggle("active", isReading);
+        }
+      }
+
+      function setQuizMode(mode, fromMenu) {
+        const nextMode = mode === "reading" ? "reading" : "visual";
+        state.mode = nextMode;
+        syncModeUI();
+        if (fromMenu) {
+          setMenuOpen(false);
+          showToast(nextMode === "reading" ? "Mode: Reading Challenge" : "Mode: Visual Clues");
+          if (state.screen === "quiz") {
+            state.drillCount = Math.max(0, state.drillCount - 1);
+            loadRound();
+          }
+        }
+      }
+
       /* ================= RENDERING ================= */
       function updateMenuStats() {
         const total = ANIMALS.length;
@@ -3089,6 +3675,7 @@
         dom.scorePill.textContent = "Score: " + state.score;
         dom.autoNextState.textContent = state.autoNext ? "ON" : "OFF";
         dom.autoNextToggle.classList.toggle("active", state.autoNext);
+        syncModeUI();
       }
 
       function syncMaskCutouts(animal, openUpToIdx) {
@@ -3164,7 +3751,7 @@
       }
 
       function positionClueHudSafely(animal) {
-        if (!animal || state.phase !== "clue") return;
+        if (!animal || state.phase !== "clue" || state.mode !== "visual") return;
         positionStageQuestion(animal);
 
         const stageRect = dom.videoStage.getBoundingClientRect();
@@ -3241,6 +3828,198 @@
         dom.clueHud.style.transition = prevTransition;
       }
 
+      function updateClueProgressControls() {
+        for (let i = 0; i < 3; i++) {
+          dom.clueDots[i].classList.toggle("active", i <= state.clueIndex);
+        }
+        dom.clueCountText.textContent = (state.clueIndex + 1) + " / 3";
+
+        if (state.clueIndex >= 2) {
+          dom.nextClueBtn.disabled = true;
+          dom.nextClueLabel.textContent = "All Clues";
+        } else {
+          dom.nextClueBtn.disabled = false;
+          const btnText = (state.mode === "reading" && state.readingSubPhase === "translate")
+            ? "Skip Clue"
+            : "Next Clue";
+          dom.nextClueLabel.innerHTML =
+            btnText + ' <svg class="nc-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>';
+        }
+      }
+
+      /* ================= READING CHALLENGE ================= */
+      const TR_CHOICE_KEYS = ["A", "B", "C", "D"];
+
+      function getClueCorrectTr(clue) {
+        if (clue && clue.tr) return clue.tr;
+        if (clue && Array.isArray(clue.clauses) && clue.clauses.length > 0) {
+          return clue.clauses
+            .map((c) => String(c.tr || "").replace(/^\.\.\.|\.\.\.$/g, "").trim())
+            .filter(Boolean)
+            .join(" ");
+        }
+        return "";
+      }
+
+      function prepareReadingClue(animal, clueIdx) {
+        const clue = animal.clues[clueIdx];
+        const correctTr = getClueCorrectTr(clue);
+        const distractors = Array.isArray(clue && clue.trDistractors)
+          ? clue.trDistractors.filter(Boolean).slice(0, 3)
+          : [];
+        const rawChoices = [];
+        if (correctTr) {
+          rawChoices.push({ text: correctTr, isCorrect: true, wrongTried: false });
+        }
+        distractors.forEach((d) => {
+          rawChoices.push({ text: d, isCorrect: false, wrongTried: false });
+        });
+
+        if (rawChoices.length < 2) {
+          state.readingChoices = [];
+          state.readingClueStates[clueIdx] = { solved: true, skipped: false, tr: correctTr };
+          state.readingSubPhase = "guess";
+          return;
+        }
+
+        state.readingChoices = shuffleCopy(rawChoices);
+        state.readingSubPhase = "translate";
+      }
+
+      function syncReadingStageFit() {
+        if (state.screen !== "quiz" || state.phase !== "clue" || state.mode !== "reading") return;
+        dom.readingStage.classList.remove("is-compact", "is-tight");
+        if (dom.readingStage.scrollHeight > dom.readingStage.clientHeight + 1) {
+          dom.readingStage.classList.add("is-compact");
+        }
+        if (dom.readingStage.scrollHeight > dom.readingStage.clientHeight + 1) {
+          dom.readingStage.classList.remove("is-compact");
+          dom.readingStage.classList.add("is-tight");
+        }
+      }
+
+      function renderReadingStage(animal, justUnlocked) {
+        // Past clues history
+        dom.readingHistory.innerHTML = "";
+        if (state.clueIndex === 0) {
+          dom.readingHistory.classList.add("hidden");
+        } else {
+          dom.readingHistory.classList.remove("hidden");
+          for (let i = 0; i < state.clueIndex; i++) {
+            const pastClue = animal.clues[i];
+            const pastState = state.readingClueStates[i] || {};
+            const item = document.createElement("div");
+            item.className = "rh-item";
+
+            const enRow = document.createElement("div");
+            enRow.className = "rh-en";
+            const tag = document.createElement("span");
+            tag.className = "rh-tag";
+            tag.textContent = "Clue " + (i + 1) + ":";
+            const txt = document.createElement("span");
+            renderTranslatableText(txt, pastClue.text, pastClue.clauses, { wordOnly: true });
+            enRow.appendChild(tag);
+            enRow.appendChild(txt);
+            item.appendChild(enRow);
+
+            if (pastState.solved && pastState.tr) {
+              const trRow = document.createElement("div");
+              trRow.className = "rh-tr";
+              const chk = document.createElement("span");
+              chk.className = "rh-check";
+              chk.setAttribute("aria-hidden", "true");
+              chk.innerHTML = "&#10003;";
+              const trTxt = document.createElement("span");
+              trTxt.textContent = pastState.tr;
+              trRow.appendChild(chk);
+              trRow.appendChild(trTxt);
+              item.appendChild(trRow);
+            }
+
+            dom.readingHistory.appendChild(item);
+          }
+        }
+
+        // Active clue card
+        const clue = animal.clues[state.clueIndex];
+        dom.rcTag.textContent = "Clue " + (state.clueIndex + 1) + ":";
+        renderTranslatableText(dom.rcEnText, clue.text, clue.clauses, { wordOnly: true });
+
+        if (state.readingSubPhase === "translate") {
+          dom.rcSolvedTr.classList.add("hidden");
+          dom.trChoicesGrid.classList.remove("hidden");
+          dom.trChoicesGrid.innerHTML = "";
+          state.readingChoices.forEach((choice, idx) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "tr-choice-btn" + (choice.wrongTried ? " is-wrong" : "");
+            btn.disabled = !!choice.wrongTried;
+            const keySpan = document.createElement("span");
+            keySpan.className = "tr-choice-key";
+            keySpan.innerHTML = choice.wrongTried ? "&#10005;" : (TR_CHOICE_KEYS[idx] || String(idx + 1));
+            const labelSpan = document.createElement("span");
+            labelSpan.textContent = choice.text;
+            btn.appendChild(keySpan);
+            btn.appendChild(labelSpan);
+            btn.addEventListener("click", () => handleTranslationChoice(idx));
+            dom.trChoicesGrid.appendChild(btn);
+          });
+
+          dom.bottomClueBar.classList.add("options-hidden");
+          dom.optionsGrid.classList.remove("just-unlocked");
+          dom.stageQuestion.classList.remove("pos-left");
+          renderSinglePhrase(dom.stageQuestion, "CHOOSE THE TRANSLATION", "Doğru çeviriyi seç");
+        } else {
+          // Remove wrong choices cleanly; keep clue + confirmed translation visible
+          dom.trChoicesGrid.innerHTML = "";
+          dom.trChoicesGrid.classList.add("hidden");
+          const curState = state.readingClueStates[state.clueIndex] || {};
+          dom.rcSolvedTrText.textContent = curState.tr || getClueCorrectTr(clue);
+          dom.rcSolvedTr.classList.remove("hidden");
+
+          dom.bottomClueBar.classList.remove("options-hidden");
+          if (justUnlocked) {
+            dom.optionsGrid.classList.remove("just-unlocked");
+            void dom.optionsGrid.offsetWidth;
+            dom.optionsGrid.classList.add("just-unlocked");
+          }
+          dom.stageQuestion.classList.remove("pos-left");
+          renderSinglePhrase(dom.stageQuestion, "WHAT ANIMAL IS IT?", "Bu hangi hayvan?");
+        }
+
+        updateClueProgressControls();
+        requestAnimationFrame(syncReadingStageFit);
+      }
+
+      function handleTranslationChoice(choiceIdx) {
+        if (state.phase !== "clue" || state.mode !== "reading" || state.readingSubPhase !== "translate") return;
+        clearTranslation();
+        const choice = state.readingChoices[choiceIdx];
+        if (!choice || choice.wrongTried) return;
+
+        if (!choice.isCorrect) {
+          choice.wrongTried = true;
+          const btn = dom.trChoicesGrid.children[choiceIdx];
+          if (btn) {
+            btn.classList.remove("is-wrong");
+            void btn.offsetWidth;
+            btn.classList.add("is-wrong");
+            btn.disabled = true;
+            const keyEl = btn.querySelector(".tr-choice-key");
+            if (keyEl) keyEl.innerHTML = "&#10005;";
+          }
+          return;
+        }
+
+        state.readingSubPhase = "guess";
+        state.readingClueStates[state.clueIndex] = {
+          solved: true,
+          skipped: false,
+          tr: choice.text
+        };
+        renderReadingStage(currentAnimal(), true);
+      }
+
       function renderClueHud(animal) {
         while (dom.clueList.children.length > state.clueIndex + 1) {
           dom.clueList.removeChild(dom.clueList.lastChild);
@@ -3262,20 +4041,7 @@
           );
         }
 
-        for (let i = 0; i < 3; i++) {
-          dom.clueDots[i].classList.toggle("active", i <= state.clueIndex);
-        }
-        dom.clueCountText.textContent = (state.clueIndex + 1) + " / 3";
-
-        if (state.clueIndex >= 2) {
-          dom.nextClueBtn.disabled = true;
-          dom.nextClueLabel.textContent = "All Clues";
-        } else {
-          dom.nextClueBtn.disabled = false;
-          dom.nextClueLabel.innerHTML =
-            'Next Clue <svg class="nc-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>';
-        }
-
+        updateClueProgressControls();
         positionClueHudSafely(animal);
       }
 
@@ -3530,14 +4296,18 @@
         state.isCorrect = false;
         state.infoHidden = false;
         state.currentOptions = shuffleCopy(animal.options);
+        state.readingClueStates = animal.clues.map(() => ({ solved: false, skipped: false, tr: "" }));
+        state.readingChoices = [];
+        state.readingSubPhase = "translate";
 
         setMenuOpen(false);
         setRevealDocked(false, true);
         dom.clueList.innerHTML = "";
+        dom.readingHistory.innerHTML = "";
+        dom.trChoicesGrid.innerHTML = "";
+        dom.optionsGrid.classList.remove("just-unlocked");
         dom.maskOverlay.classList.remove("revealed");
         dom.cutoutBadgesWrap.classList.remove("revealed");
-        renderSinglePhrase(dom.stageQuestion, "WHAT ANIMAL IS IT?", "Bu hangi hayvan?");
-        positionStageQuestion(animal);
         dom.stageQuestion.classList.remove("is-hidden");
         dom.revealHud.classList.remove("open");
         dom.revealActions.classList.add("hidden");
@@ -3549,22 +4319,49 @@
         loadQuizVideo(animal);
         loadFactAudio(animal);
         updateMenuStats();
-        renderClueHud(animal);
         renderOptions();
-
         syncMaskCutouts(animal, -1);
-        requestAnimationFrame(() => {
+
+        if (state.mode === "reading") {
+          dom.clueHud.classList.add("hidden");
+          dom.clueHud.classList.remove("hidden-reveal");
+          dom.readingStage.classList.remove("hidden", "hidden-reveal");
+          dom.stageQuestion.classList.remove("pos-left");
+          prepareReadingClue(animal, 0);
+          renderReadingStage(animal, false);
+        } else {
+          dom.readingStage.classList.add("hidden");
+          dom.readingStage.classList.remove("hidden-reveal");
+          dom.clueHud.classList.remove("hidden", "hidden-reveal");
+          dom.bottomClueBar.classList.remove("options-hidden");
+          renderSinglePhrase(dom.stageQuestion, "WHAT ANIMAL IS IT?", "Bu hangi hayvan?");
+          positionStageQuestion(animal);
+          renderClueHud(animal);
+
           requestAnimationFrame(() => {
-            syncMaskCutouts(animal, 0);
-            positionClueHudSafely(animal);
+            requestAnimationFrame(() => {
+              syncMaskCutouts(animal, 0);
+              positionClueHudSafely(animal);
+            });
           });
-        });
+        }
       }
 
       function revealNextClue() {
         if (state.phase !== "clue" || state.clueIndex >= 2) return;
         clearTranslation();
         const animal = currentAnimal();
+        if (state.mode === "reading") {
+          const curState = state.readingClueStates[state.clueIndex];
+          if (curState && !curState.solved) {
+            curState.skipped = true;
+          }
+          state.clueIndex += 1;
+          syncMaskCutouts(animal, -1);
+          prepareReadingClue(animal, state.clueIndex);
+          renderReadingStage(animal, false);
+          return;
+        }
         state.clueIndex += 1;
         syncMaskCutouts(animal, state.clueIndex);
         renderClueHud(animal);
@@ -3572,6 +4369,7 @@
 
       function handleGuess(option) {
         if (state.phase !== "clue") return;
+        if (state.mode === "reading" && state.readingSubPhase !== "guess") return;
         clearRevealTimers();
         clearTranslation();
         const animal = currentAnimal();
@@ -3608,6 +4406,7 @@
         syncMaskCutouts(animal, 2);
         dom.stageQuestion.classList.add("is-hidden");
         dom.clueHud.classList.add("hidden-reveal");
+        dom.readingStage.classList.add("hidden-reveal");
         dom.maskOverlay.classList.add("revealed");
         dom.cutoutBadgesWrap.classList.add("revealed");
 
@@ -3726,9 +4525,14 @@
         dom.calModal.classList.add("hidden");
         if (state.screen === "quiz") {
           const animal = currentAnimal();
-          renderClueHud(animal);
           if (state.phase === "clue") {
-            syncMaskCutouts(animal, state.clueIndex);
+            if (state.mode === "reading") {
+              syncMaskCutouts(animal, -1);
+              renderReadingStage(animal, false);
+            } else {
+              renderClueHud(animal);
+              syncMaskCutouts(animal, state.clueIndex);
+            }
           } else {
             renderQuickInfo(animal);
           }
@@ -3991,8 +4795,14 @@
       });
 
       /* ================= EVENT WIRING ================= */
+      dom.modeVisualBtn.addEventListener("click", () => setQuizMode("visual", false));
+      dom.modeReadingBtn.addEventListener("click", () => setQuizMode("reading", false));
+      dom.menuModeToggle.addEventListener("click", () => {
+        setQuizMode(state.mode === "reading" ? "visual" : "reading", true);
+      });
       dom.playBtn.addEventListener("click", startQuiz);
       dom.drillAgainBtn.addEventListener("click", startQuiz);
+      dom.summaryHomeBtn.addEventListener("click", goHome);
       dom.homeBtn.addEventListener("click", goHome);
       dom.nextClueBtn.addEventListener("click", revealNextClue);
       dom.replayBtn.addEventListener("click", replayVideo);
@@ -4068,7 +4878,19 @@
         if (state.calOpen || state.screen !== "quiz") return;
 
         if (state.phase === "clue") {
-          if (ev.key >= "1" && ev.key <= "4") {
+          if (state.mode === "reading" && state.readingSubPhase === "translate") {
+            const lower = ev.key.toLowerCase();
+            let trIdx = -1;
+            if (ev.key >= "1" && ev.key <= "4") trIdx = Number(ev.key) - 1;
+            else if (lower >= "a" && lower <= "d") trIdx = lower.charCodeAt(0) - 97;
+            if (trIdx >= 0 && state.readingChoices[trIdx]) {
+              ev.preventDefault();
+              handleTranslationChoice(trIdx);
+            } else if (ev.key === " " || lower === "c") {
+              ev.preventDefault();
+              revealNextClue();
+            }
+          } else if (ev.key >= "1" && ev.key <= "4") {
             const idx = Number(ev.key) - 1;
             if (state.currentOptions[idx]) {
               ev.preventDefault();
