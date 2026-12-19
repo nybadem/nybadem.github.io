@@ -16,7 +16,7 @@
       --cream-muted: #CBD6D1;
       --emerald-bg: rgba(16, 78, 42, 0.90);
       --coral-bg: rgba(127, 29, 29, 0.90);
-      --font: "Noto Sans", "Liberation Sans", "DejaVu Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --font: "Noto Sans", "DejaVu Sans", "Tahoma", "Verdana", "Liberation Sans", Arial, sans-serif;
     }
 
     * {
@@ -444,15 +444,15 @@
     /* ================= FLOATING QUESTION TITLE ================= */
     .stage-question {
       position: absolute;
-      top: 1.8%;
+      top: 1.6%;
       left: 50%;
       transform: translateX(-50%);
       z-index: 20;
       pointer-events: auto;
       white-space: nowrap;
-      font-size: clamp(13px, calc(var(--u) * 2.15), 42px);
+      font-size: clamp(15px, calc(var(--u) * 2.55), 50px);
       font-weight: 900;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.04em;
       color: var(--amber);
       text-shadow: 0 4px 18px rgba(0, 0, 0, 0.9), 0 0 28px rgba(242, 184, 59, 0.25);
       opacity: 1;
@@ -460,9 +460,10 @@
     }
 
     .stage-question.pos-left {
-      left: 2%;
+      left: 1.8%;
       transform: none;
-      font-size: clamp(12px, calc(var(--u) * 1.85), 36px);
+      font-size: clamp(13.5px, calc(var(--u) * 2.2), 44px);
+      letter-spacing: 0.03em;
     }
 
     .stage-question.is-hidden {
@@ -603,42 +604,42 @@
     }
 
     .clue-hud.pos-top-left {
-      top: 10%;
-      left: 2%;
-      max-width: 66%;
-      min-width: 36%;
+      top: 9.8%;
+      left: 1.8%;
+      max-width: 70%;
+      min-width: 40%;
     }
     .clue-hud.pos-top-right {
       top: 11.5%;
-      right: 2%;
-      max-width: 46%;
+      right: 1.8%;
+      max-width: 48%;
       min-width: 34%;
     }
     .clue-hud.pos-left {
-      top: 11%;
-      left: 2%;
-      width: 33.5%;
-      max-width: 34%;
+      top: 10.5%;
+      left: 1.8%;
+      width: 34.5%;
+      max-width: 34.5%;
       min-width: 0;
     }
     .clue-hud.pos-right {
       top: 11.5%;
-      right: 2%;
-      width: 33.5%;
-      max-width: 34%;
+      right: 1.8%;
+      width: 34.5%;
+      max-width: 34.5%;
       min-width: 0;
     }
     .clue-hud.pos-bottom-left {
-      bottom: 12.5%;
-      left: 2%;
-      max-width: 60%;
-      min-width: 34%;
+      bottom: 13%;
+      left: 1.8%;
+      max-width: 64%;
+      min-width: 36%;
     }
     .clue-hud.pos-bottom-right {
-      bottom: 12.5%;
-      right: 2%;
-      max-width: 56%;
-      min-width: 34%;
+      bottom: 13%;
+      right: 1.8%;
+      max-width: 58%;
+      min-width: 36%;
     }
 
     .clue-hud.hidden-reveal {
@@ -676,47 +677,88 @@
 
     .clue-tag {
       flex-shrink: 0;
-      font-size: clamp(10.5px, calc(var(--u) * 1.45), 27px);
+      font-size: clamp(11.5px, calc(var(--u) * 1.85), 36px);
       font-weight: 900;
       color: var(--amber);
       white-space: nowrap;
     }
 
     .clue-text {
-      font-size: clamp(11px, calc(var(--u) * 1.52), 28px);
+      font-size: clamp(12px, calc(var(--u) * 1.92), 38px);
       font-weight: 700;
-      line-height: 1.24;
+      line-height: 1.22;
+      letter-spacing: 0.012em;
       color: var(--cream);
     }
 
+    .clue-hud.pos-left .clue-item,
+    .clue-hud.pos-right .clue-item {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: calc(var(--u) * 0.18);
+      padding: calc(var(--u) * 0.52) calc(var(--u) * 0.85);
+    }
+
     .clue-hud.pos-left .clue-tag,
-    .clue-hud.pos-right .clue-tag,
-    .clue-hud.pos-top-right .clue-tag {
-      font-size: clamp(10px, calc(var(--u) * 1.26), 23px);
+    .clue-hud.pos-right .clue-tag {
+      font-size: clamp(10px, calc(var(--u) * 1.28), 25px);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
     }
 
     .clue-hud.pos-left .clue-text,
-    .clue-hud.pos-right .clue-text,
+    .clue-hud.pos-right .clue-text {
+      font-size: clamp(12px, calc(var(--u) * 2.02), 40px);
+      line-height: 1.22;
+    }
+
+    .clue-hud.pos-top-right .clue-tag {
+      font-size: clamp(11px, calc(var(--u) * 1.62), 32px);
+    }
+
     .clue-hud.pos-top-right .clue-text {
-      font-size: clamp(10.5px, calc(var(--u) * 1.32), 24px);
+      font-size: clamp(11.5px, calc(var(--u) * 1.72), 34px);
     }
 
     .clue-hud.is-compact {
-      padding: calc(var(--u) * 0.48) calc(var(--u) * 0.72);
+      padding: calc(var(--u) * 0.52) calc(var(--u) * 0.78);
     }
 
     .clue-hud.is-compact .clue-list {
-      gap: calc(var(--u) * 0.32);
+      gap: calc(var(--u) * 0.34);
     }
 
     .clue-hud.is-compact .clue-item {
-      padding: calc(var(--u) * 0.3) calc(var(--u) * 0.56);
+      padding: calc(var(--u) * 0.34) calc(var(--u) * 0.62);
     }
 
     .clue-hud.is-compact .clue-tag,
     .clue-hud.is-compact .clue-text {
-      font-size: clamp(9.5px, calc(var(--u) * 1.18), 22px);
+      font-size: clamp(10.5px, calc(var(--u) * 1.62), 31px);
       line-height: 1.18;
+    }
+
+    .clue-hud.is-compact.pos-left .clue-text,
+    .clue-hud.is-compact.pos-right .clue-text {
+      font-size: clamp(11px, calc(var(--u) * 1.68), 33px);
+    }
+
+    .clue-hud.is-tight {
+      padding: calc(var(--u) * 0.42) calc(var(--u) * 0.65);
+    }
+
+    .clue-hud.is-tight .clue-list {
+      gap: calc(var(--u) * 0.28);
+    }
+
+    .clue-hud.is-tight .clue-item {
+      padding: calc(var(--u) * 0.26) calc(var(--u) * 0.52);
+    }
+
+    .clue-hud.is-tight .clue-tag,
+    .clue-hud.is-tight .clue-text {
+      font-size: clamp(9.5px, calc(var(--u) * 1.32), 25px);
+      line-height: 1.15;
     }
 
     /* ================= STATIC BOTTOM OPTIONS + NEXT CLUE BAR ================= */
@@ -740,12 +782,12 @@
     }
 
     .option-btn {
-      height: clamp(32px, calc(var(--u) * 4.5), 86px);
+      height: clamp(35px, calc(var(--u) * 4.85), 94px);
       border-radius: clamp(10px, calc(var(--u) * 1.05), 20px);
       border: clamp(1.8px, calc(var(--u) * 0.16), 3px) solid var(--amber);
       background: rgba(11, 26, 21, 0.90);
       color: var(--amber-soft);
-      font-size: clamp(12.5px, calc(var(--u) * 1.9), 36px);
+      font-size: clamp(13px, calc(var(--u) * 2.05), 40px);
       font-weight: 900;
       cursor: pointer;
       display: flex;
@@ -771,15 +813,15 @@
     .clue-bar-sep {
       flex: 0 0 auto;
       width: max(1.5px, calc(var(--u) * 0.14));
-      height: clamp(22px, calc(var(--u) * 3.1), 58px);
+      height: clamp(24px, calc(var(--u) * 3.3), 64px);
       border-radius: 99px;
       background: rgba(242, 184, 59, 0.32);
     }
 
     .next-clue-btn {
-      flex: 0 0 21%;
+      flex: 0 0 22.5%;
       min-width: 0;
-      height: clamp(32px, calc(var(--u) * 4.5), 86px);
+      height: clamp(35px, calc(var(--u) * 4.85), 94px);
       padding: 0 calc(var(--u) * 0.85);
       border-radius: clamp(10px, calc(var(--u) * 1.05), 20px);
       border: clamp(1.8px, calc(var(--u) * 0.16), 3px) solid #FFE291;
@@ -815,7 +857,7 @@
       display: inline-flex;
       align-items: center;
       gap: calc(var(--u) * 0.45);
-      font-size: clamp(8.5px, calc(var(--u) * 0.82), 14px);
+      font-size: clamp(9.5px, calc(var(--u) * 1.05), 20px);
       font-weight: 800;
       line-height: 1;
       opacity: 0.88;
@@ -828,8 +870,8 @@
     }
 
     .clue-dot {
-      width: clamp(5px, calc(var(--u) * 0.46), 9px);
-      height: clamp(5px, calc(var(--u) * 0.46), 9px);
+      width: clamp(6px, calc(var(--u) * 0.58), 11px);
+      height: clamp(6px, calc(var(--u) * 0.58), 11px);
       border-radius: 50%;
       background: rgba(17, 32, 26, 0.28);
       border: 1px solid rgba(17, 32, 26, 0.55);
@@ -856,15 +898,15 @@
       display: inline-flex;
       align-items: center;
       gap: calc(var(--u) * 0.35);
-      font-size: clamp(11px, calc(var(--u) * 1.32), 24px);
+      font-size: clamp(12.5px, calc(var(--u) * 1.65), 32px);
       font-weight: 900;
       line-height: 1.05;
       white-space: nowrap;
     }
 
     .nc-arrow {
-      width: clamp(11px, calc(var(--u) * 1.15), 21px);
-      height: clamp(11px, calc(var(--u) * 1.15), 21px);
+      width: clamp(12px, calc(var(--u) * 1.4), 26px);
+      height: clamp(12px, calc(var(--u) * 1.4), 26px);
     }
 
     /* ================= REVEAL OVERLAY (2–3M READABLE) ================= */
@@ -898,10 +940,10 @@
 
     .feedback-banner {
       pointer-events: none;
-      max-width: 72%;
-      padding: calc(var(--u) * 0.34) calc(var(--u) * 1.65);
+      max-width: 76%;
+      padding: calc(var(--u) * 0.36) calc(var(--u) * 1.75);
       border-radius: 999px;
-      font-size: clamp(12px, calc(var(--u) * 1.62), 32px);
+      font-size: clamp(13px, calc(var(--u) * 2.05), 40px);
       font-weight: 900;
       display: inline-flex;
       align-items: center;
@@ -929,23 +971,23 @@
       border-radius: 999px;
       background: var(--amber);
       color: #11201A;
-      font-size: clamp(10px, calc(var(--u) * 1.15), 22px);
+      font-size: clamp(11px, calc(var(--u) * 1.45), 28px);
       font-weight: 900;
       white-space: nowrap;
     }
 
     .quick-info-overlay {
       pointer-events: none;
-      width: min(94%, 1540px);
+      width: 95.5%;
       background: rgba(10, 28, 22, 0.80);
       border: clamp(1.5px, calc(var(--u) * 0.14), 2.5px) solid rgba(242, 184, 59, 0.88);
       border-radius: clamp(12px, calc(var(--u) * 1.25), 24px);
-      padding: calc(var(--u) * 0.72) calc(var(--u) * 1.45);
+      padding: calc(var(--u) * 0.78) calc(var(--u) * 1.5);
       backdrop-filter: blur(10px);
       box-shadow: 0 16px 42px rgba(0, 0, 0, 0.48);
       display: flex;
       flex-direction: column;
-      gap: calc(var(--u) * 0.5);
+      gap: calc(var(--u) * 0.55);
       opacity: 0;
       visibility: hidden;
       transform: translateY(-18px) scale(0.985);
@@ -976,7 +1018,7 @@
     }
 
     .qi-animal-name {
-      font-size: clamp(15px, calc(var(--u) * 2.25), 44px);
+      font-size: clamp(18px, calc(var(--u) * 2.85), 56px);
       font-weight: 900;
       color: var(--amber);
       line-height: 1;
@@ -985,12 +1027,12 @@
 
     .qi-toggle-btn {
       flex-shrink: 0;
-      padding: clamp(3px, calc(var(--u) * 0.35), 9px) clamp(9px, calc(var(--u) * 1.0), 22px);
+      padding: clamp(4px, calc(var(--u) * 0.44), 10px) clamp(11px, calc(var(--u) * 1.2), 25px);
       border-radius: 999px;
       border: clamp(1.2px, calc(var(--u) * 0.11), 2px) solid rgba(242, 184, 59, 0.65);
       background: rgba(7, 12, 10, 0.55);
       color: var(--amber-soft);
-      font-size: clamp(10.5px, calc(var(--u) * 1.1), 20px);
+      font-size: clamp(11.5px, calc(var(--u) * 1.35), 26px);
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
@@ -1001,8 +1043,8 @@
     }
 
     .qi-toggle-btn svg {
-      width: clamp(12px, calc(var(--u) * 1.05), 20px);
-      height: clamp(12px, calc(var(--u) * 1.05), 20px);
+      width: clamp(13px, calc(var(--u) * 1.25), 24px);
+      height: clamp(13px, calc(var(--u) * 1.25), 24px);
     }
 
     .qi-toggle-btn.speaking {
@@ -1045,7 +1087,7 @@
     }
 
     .qi-k {
-      font-size: clamp(8.5px, calc(var(--u) * 0.82), 16px);
+      font-size: clamp(9.5px, calc(var(--u) * 1.12), 22px);
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.04em;
@@ -1053,15 +1095,17 @@
     }
 
     .qi-v {
-      font-size: clamp(10.5px, calc(var(--u) * 1.42), 26px);
+      font-size: clamp(12px, calc(var(--u) * 1.82), 36px);
       font-weight: 900;
       color: var(--cream);
-      line-height: 1.15;
+      line-height: 1.16;
+      letter-spacing: 0.012em;
     }
 
     .qi-fact {
-      font-size: clamp(11.5px, calc(var(--u) * 1.56), 30px);
+      font-size: clamp(13.5px, calc(var(--u) * 2.12), 42px);
       line-height: 1.26;
+      letter-spacing: 0.012em;
       font-weight: 700;
       color: var(--cream);
       text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
@@ -1078,7 +1122,7 @@
       border: clamp(1.5px, calc(var(--u) * 0.13), 2px) solid var(--amber);
       background: rgba(10, 28, 22, 0.85);
       color: var(--amber-soft);
-      font-size: clamp(11px, calc(var(--u) * 1.2), 22px);
+      font-size: clamp(12px, calc(var(--u) * 1.45), 28px);
       font-weight: 800;
       cursor: pointer;
       backdrop-filter: blur(8px);
@@ -1103,10 +1147,10 @@
     }
 
     .action-btn {
-      height: clamp(30px, calc(var(--u) * 3.7), 72px);
-      padding: 0 clamp(12px, calc(var(--u) * 1.55), 32px);
+      height: clamp(32px, calc(var(--u) * 4.15), 80px);
+      padding: 0 clamp(13px, calc(var(--u) * 1.65), 34px);
       border-radius: 999px;
-      font-size: clamp(11.5px, calc(var(--u) * 1.38), 26px);
+      font-size: clamp(12.5px, calc(var(--u) * 1.6), 31px);
       font-weight: 900;
       cursor: pointer;
       display: inline-flex;
@@ -1119,8 +1163,8 @@
     }
 
     .action-btn svg {
-      width: clamp(12px, calc(var(--u) * 1.15), 22px);
-      height: clamp(12px, calc(var(--u) * 1.15), 22px);
+      width: clamp(13px, calc(var(--u) * 1.35), 25px);
+      height: clamp(13px, calc(var(--u) * 1.35), 25px);
     }
 
     .action-btn:active { transform: scale(0.96); }
@@ -1141,7 +1185,7 @@
       background: linear-gradient(180deg, #F8CA56 0%, #E6A625 100%);
       border: clamp(1.5px, calc(var(--u) * 0.14), 2.5px) solid #FFE291;
       color: #11201A;
-      font-size: clamp(12px, calc(var(--u) * 1.48), 28px);
+      font-size: clamp(13px, calc(var(--u) * 1.7), 33px);
       box-shadow: 0 10px 28px rgba(242, 184, 59, 0.4);
     }
 
@@ -1716,9 +1760,10 @@
     }
 
     .tr-bubble-text {
-      font-size: clamp(12.5px, calc(var(--u) * 1.65), 29px);
+      font-size: clamp(14px, calc(var(--u) * 2.05), 39px);
       font-weight: 800;
       line-height: 1.24;
+      letter-spacing: 0.012em;
       color: var(--amber-soft);
     }
 
@@ -1729,7 +1774,7 @@
       border: 1.5px solid rgba(242, 184, 59, 0.6);
       background: rgba(242, 184, 59, 0.14);
       color: var(--amber);
-      font-size: clamp(10px, calc(var(--u) * 0.92), 15px);
+      font-size: clamp(11px, calc(var(--u) * 1.15), 21px);
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
@@ -3157,12 +3202,13 @@
         const prevTransition = dom.clueHud.style.transition;
         dom.clueHud.style.transition = "none";
 
-        let best = { pos: candidates[0], compact: false, score: Infinity };
-        for (let pass = 0; pass < 2; pass++) {
-          const compact = pass === 1;
+        const tierClasses = ["", " is-compact", " is-tight"];
+        let best = { pos: candidates[0], tier: "", score: Infinity };
+        for (let pass = 0; pass < tierClasses.length; pass++) {
+          const tier = tierClasses[pass];
           for (let j = 0; j < candidates.length; j++) {
             const pos = candidates[j];
-            dom.clueHud.className = "clue-hud pos-" + pos + (compact ? " is-compact" : "");
+            dom.clueHud.className = "clue-hud pos-" + pos + tier;
             const box = elToStagePctRect(dom.clueHud, stageRect, 0);
             if (!box) continue;
 
@@ -3177,17 +3223,17 @@
             score += (clipLeft + clipRight + clipTop + clipBottom) * 50;
 
             if (score < best.score) {
-              best = { pos, compact, score };
+              best = { pos, tier, score };
             }
             if (score === 0) {
-              best = { pos, compact, score: 0 };
+              best = { pos, tier, score: 0 };
               break;
             }
           }
           if (best.score === 0) break;
         }
 
-        dom.clueHud.className = "clue-hud pos-" + best.pos + (best.compact ? " is-compact" : "");
+        dom.clueHud.className = "clue-hud pos-" + best.pos + best.tier;
         if (state.phase === "reveal") {
           dom.clueHud.classList.add("hidden-reveal");
         }
