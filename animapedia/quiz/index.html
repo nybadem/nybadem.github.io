@@ -1,0 +1,3704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Animapedia Quiz</title>
+  <style>
+    :root {
+      --bg: #070C0A;
+      --forest: #16382E;
+      --forest-mid: #235042;
+      --forest-soft: #1B4236;
+      --amber: #F2B83B;
+      --amber-soft: #FCE8B6;
+      --cream: #FFFDF8;
+      --cream-muted: #CBD6D1;
+      --emerald-bg: rgba(16, 78, 42, 0.90);
+      --coral-bg: rgba(127, 29, 29, 0.90);
+      --font: "Noto Sans", "Liberation Sans", "DejaVu Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--cream);
+      font-family: var(--font);
+      user-select: none;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    input, select, textarea {
+      user-select: text;
+    }
+
+    .app {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ================= PORTRAIT ORIENTATION GUARD ================= */
+    #portraitGuard {
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      background: radial-gradient(circle at 50% 35%, #16382E 0%, #070C0A 78%);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 28px;
+      gap: 20px;
+    }
+
+    @media (orientation: portrait) {
+      #portraitGuard { display: flex; }
+    }
+
+    body.is-portrait #portraitGuard { display: flex; }
+
+    .rotate-icon-wrap {
+      width: 104px;
+      height: 104px;
+      border-radius: 28px;
+      background: rgba(242, 184, 59, 0.14);
+      border: 2px solid var(--amber);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 36px rgba(242, 184, 59, 0.22);
+    }
+
+    .rotate-svg {
+      width: 60px;
+      height: 60px;
+      color: var(--amber);
+      animation: rotateTilt 2.4s ease-in-out infinite;
+    }
+
+    @keyframes rotateTilt {
+      0%, 15% { transform: rotate(0deg); }
+      45%, 65% { transform: rotate(-90deg); }
+      85%, 100% { transform: rotate(0deg); }
+    }
+
+    #portraitGuard h1 {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--amber);
+    }
+
+    #portraitGuard p {
+      font-size: 17px;
+      line-height: 1.5;
+      color: var(--cream-muted);
+      max-width: 340px;
+    }
+
+    .portrait-btn {
+      padding: 14px 28px;
+      border-radius: 999px;
+      border: none;
+      background: var(--amber);
+      color: #11201A;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .portrait-status {
+      font-size: 14px;
+      color: var(--amber-soft);
+      min-height: 20px;
+    }
+
+    /* ================= CLEAN START SCREEN ================= */
+    #startScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 500;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(18px, 3vh, 32px);
+      padding: 32px;
+      text-align: center;
+      background:
+        radial-gradient(circle at 50% 34%, rgba(35, 80, 66, 0.65) 0%, rgba(11, 20, 17, 0.94) 55%, #070C0A 100%);
+    }
+
+    .crest-badge {
+      width: clamp(84px, 12vh, 116px);
+      height: clamp(84px, 12vh, 116px);
+      border-radius: 50%;
+      background: linear-gradient(145deg, var(--forest-mid), var(--forest));
+      border: 3.5px solid var(--amber);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 36px rgba(242, 184, 59, 0.28);
+    }
+
+    .crest-badge svg {
+      width: 68%;
+      height: 68%;
+    }
+
+    .start-title-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(6px, 1vh, 12px);
+    }
+
+    .start-title {
+      font-size: clamp(48px, 6vw, 86px);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.02;
+      color: var(--cream);
+      text-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .start-title span {
+      color: var(--amber);
+    }
+
+    .start-sub {
+      font-size: clamp(22px, 2.2vw, 34px);
+      font-weight: 700;
+      color: var(--amber-soft);
+      letter-spacing: 0.01em;
+    }
+
+    .play-btn {
+      margin-top: clamp(8px, 1.5vh, 18px);
+      padding: clamp(18px, 2.4vh, 26px) clamp(56px, 7vw, 88px);
+      border-radius: 999px;
+      border: 3px solid #FFE291;
+      background: linear-gradient(180deg, #F8CA56 0%, #E6A625 100%);
+      color: #11201A;
+      font-size: clamp(26px, 2.5vw, 38px);
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 14px 40px rgba(242, 184, 59, 0.4);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .play-btn:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 18px 46px rgba(242, 184, 59, 0.5);
+    }
+
+    .play-btn:active {
+      transform: scale(0.97);
+    }
+
+    .corner-cal-btn {
+      position: fixed;
+      right: 18px;
+      bottom: 16px;
+      z-index: 510;
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 253, 248, 0.22);
+      background: rgba(16, 38, 31, 0.55);
+      color: var(--cream);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0.3;
+      transition: opacity 0.15s ease, border-color 0.15s ease;
+    }
+
+    .corner-cal-btn:hover {
+      opacity: 0.9;
+      border-color: var(--amber);
+    }
+
+    /* ================= FULL-BLEED QUIZ SCREEN ================= */
+    #quizScreen {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #070C0A;
+      overflow: hidden;
+    }
+
+    .video-stage {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      width: min(100vw, calc(100vh * 16 / 9));
+      height: min(100vh, calc(100vw * 9 / 16));
+      overflow: hidden;
+      background: #070C0A;
+    }
+
+    .backdrop-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 45%, #16382E 0%, #070C0A 80%);
+      transition: opacity 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .backdrop-layer.active {
+      opacity: 1;
+    }
+
+    #backdropCanvas {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: blur(18px) brightness(0.46) saturate(1.18);
+      transform: scale(1.12);
+    }
+
+    .video-frame {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      overflow: hidden;
+      background: #070C0A;
+      transform-origin: 50% 96.5%;
+      transform: scale(1);
+      border-radius: 0px;
+      box-shadow: 0 0 0 0 rgba(242, 184, 59, 0);
+      transition:
+        transform 0.78s cubic-bezier(0.22, 1, 0.36, 1),
+        border-radius 0.78s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .video-frame.is-docked {
+      transform: scale(0.50);
+      border-radius: 26px;
+      box-shadow:
+        0 24px 64px rgba(0, 0, 0, 0.72),
+        0 0 0 4px rgba(242, 184, 59, 0.58);
+    }
+
+    .video-stage video,
+    .video-stage canvas.fallback-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .video-stage canvas.fallback-canvas {
+      z-index: 2;
+      background: #0F1A16;
+    }
+
+    /* ================= CUMULATIVE SVG MASK ================= */
+    #maskOverlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 10;
+      pointer-events: none;
+      opacity: 1;
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #maskOverlay.revealed {
+      opacity: 0;
+    }
+
+    .mask-hole {
+      opacity: 0;
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .mask-hole.is-open { opacity: 1; }
+
+    .cutout-frame {
+      fill: none;
+      stroke: var(--amber);
+      stroke-width: 0.46;
+      opacity: 0;
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), stroke-opacity 0.3s ease;
+    }
+
+    .cutout-frame.is-open {
+      opacity: 1;
+      stroke-opacity: 0.52;
+    }
+
+    .cutout-frame.is-active {
+      stroke: #FFD166;
+      stroke-width: 0.62;
+      stroke-opacity: 1;
+      animation: framePulse 1.8s ease-in-out infinite;
+    }
+
+    @keyframes framePulse {
+      0%, 100% { stroke-opacity: 1; }
+      50% { stroke-opacity: 0.5; }
+    }
+
+    /* ================= CUTOUT NUMBER BADGES ================= */
+    .cutout-badges {
+      position: absolute;
+      inset: 0;
+      z-index: 12;
+      pointer-events: none;
+      transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .cutout-badges.revealed { opacity: 0; }
+
+    .cutout-badge {
+      position: absolute;
+      transform: translate(-20%, -20%);
+      width: clamp(30px, 2.5vw, 44px);
+      height: clamp(30px, 2.5vw, 44px);
+      border-radius: 50%;
+      background: var(--amber);
+      color: #11201A;
+      border: 2.5px solid #FFFDF8;
+      font-size: clamp(16px, 1.35vw, 24px);
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 5px 16px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      scale: 0.7;
+      transition: opacity 0.35s ease, scale 0.35s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease;
+    }
+
+    .cutout-badge.is-open {
+      opacity: 1;
+      scale: 1;
+    }
+
+    .cutout-badge.is-old {
+      background: rgba(242, 184, 59, 0.8);
+    }
+
+    /* ================= FLOATING QUESTION TITLE ================= */
+    .stage-question {
+      position: absolute;
+      top: 2.1%;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      pointer-events: auto;
+      white-space: nowrap;
+      font-size: clamp(28px, 3vw, 48px);
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      color: var(--amber);
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.9), 0 0 28px rgba(242, 184, 59, 0.25);
+      opacity: 1;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .stage-question.pos-left {
+      left: 2.5%;
+      transform: none;
+      font-size: clamp(22px, 2.35vw, 38px);
+    }
+
+    .stage-question.is-hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-50%) translateY(-10px);
+    }
+
+    .stage-question.pos-left.is-hidden {
+      transform: translateY(-10px);
+    }
+
+    /* ================= FULLSCREEN & SUBTLE TEACHER MENU ================= */
+    .corner-controls {
+      position: absolute;
+      top: 2%;
+      right: 1.8%;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .corner-btn-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .start-fs-btn {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 510;
+    }
+
+    .menu-toggle-btn {
+      width: clamp(42px, 3.2vw, 52px);
+      height: clamp(42px, 3.2vw, 52px);
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 253, 248, 0.35);
+      background: rgba(10, 22, 18, 0.62);
+      color: var(--cream);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0.6;
+      backdrop-filter: blur(8px);
+      transition: opacity 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .menu-toggle-btn:hover,
+    .menu-toggle-btn.open {
+      opacity: 1;
+      border-color: var(--amber);
+      background: rgba(16, 38, 31, 0.92);
+    }
+
+    .teacher-menu {
+      min-width: 288px;
+      background: rgba(10, 26, 21, 0.92);
+      border: 2px solid rgba(242, 184, 59, 0.62);
+      border-radius: 18px;
+      padding: 12px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tm-stats {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px 10px;
+      border-bottom: 1px solid rgba(255, 253, 248, 0.14);
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--amber-soft);
+    }
+
+    .tm-score {
+      color: var(--amber);
+    }
+
+    .tm-btn {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(255, 253, 248, 0.22);
+      background: rgba(255, 253, 248, 0.08);
+      color: var(--cream);
+      font-size: 15px;
+      font-weight: 800;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+
+    .tm-btn:hover {
+      background: rgba(242, 184, 59, 0.18);
+      border-color: var(--amber);
+    }
+
+    .tm-btn.active {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #11201A;
+    }
+
+    /* ================= FLOATING CLUE OVERLAY ================= */
+    .clue-hud {
+      position: absolute;
+      z-index: 20;
+      max-width: 69%;
+      min-width: 48%;
+      background: rgba(7, 14, 12, 0.80);
+      border: 2px solid rgba(242, 184, 59, 0.55);
+      border-radius: 20px;
+      padding: clamp(10px, 1.4vh, 18px) clamp(14px, 1.6vw, 24px);
+      display: flex;
+      flex-direction: column;
+      gap: clamp(8px, 1.1vh, 12px);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.5);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .clue-hud.pos-top-left { top: 10.5%; left: 2.5%; }
+    .clue-hud.pos-top-right {
+      top: 10.5%;
+      right: 2.2%;
+      max-width: 47%;
+      min-width: 42%;
+    }
+    .clue-hud.pos-top-right .clue-tag { font-size: clamp(16px, 1.5vw, 24px); }
+    .clue-hud.pos-top-right .clue-text { font-size: clamp(17px, 1.55vw, 25px); }
+    .clue-hud.pos-bottom-left { bottom: 14%; left: 2.5%; }
+    .clue-hud.pos-bottom-right { bottom: 14%; right: 2.5%; }
+
+    .clue-hud.hidden-reveal {
+      opacity: 0;
+      transform: translateY(-10px);
+      pointer-events: none;
+    }
+
+    .clue-list {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(6px, 0.9vh, 10px);
+    }
+
+    .clue-item {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      padding: clamp(5px, 0.8vh, 9px) clamp(10px, 1.1vw, 15px);
+      border-radius: 12px;
+      background: rgba(255, 253, 248, 0.06);
+      border-left: 4px solid rgba(242, 184, 59, 0.45);
+      animation: clueSlideIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .clue-item.is-latest {
+      background: rgba(242, 184, 59, 0.14);
+      border-left-color: var(--amber);
+    }
+
+    @keyframes clueSlideIn {
+      from { opacity: 0; transform: translateX(-12px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .clue-tag {
+      flex-shrink: 0;
+      font-size: clamp(18px, 1.7vw, 27px);
+      font-weight: 900;
+      color: var(--amber);
+      white-space: nowrap;
+    }
+
+    .clue-text {
+      font-size: clamp(19px, 1.8vw, 29px);
+      font-weight: 700;
+      line-height: 1.24;
+      color: var(--cream);
+    }
+
+    .clue-hud-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .clue-progress {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: clamp(15px, 1.35vw, 21px);
+      font-weight: 800;
+      color: var(--amber-soft);
+    }
+
+    .clue-dot {
+      width: clamp(11px, 0.95vw, 15px);
+      height: clamp(11px, 0.95vw, 15px);
+      border-radius: 50%;
+      background: rgba(255, 253, 248, 0.22);
+      border: 1.5px solid rgba(242, 184, 59, 0.48);
+      transition: background 0.25s ease, transform 0.25s ease;
+    }
+
+    .clue-dot.active {
+      background: var(--amber);
+      transform: scale(1.15);
+    }
+
+    .next-clue-btn {
+      padding: clamp(8px, 1.1vh, 12px) clamp(18px, 1.8vw, 28px);
+      border-radius: 999px;
+      border: 2.5px solid var(--amber);
+      background: linear-gradient(180deg, rgba(242, 184, 59, 0.28), rgba(242, 184, 59, 0.16));
+      color: var(--amber-soft);
+      font-size: clamp(18px, 1.6vw, 24px);
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.14s ease, color 0.14s ease, transform 0.12s ease;
+    }
+
+    .next-clue-btn:hover:not(:disabled) {
+      background: var(--amber);
+      color: #11201A;
+    }
+
+    .next-clue-btn:active:not(:disabled) { transform: scale(0.96); }
+
+    .next-clue-btn:disabled {
+      cursor: default;
+      opacity: 0.7;
+      border-color: rgba(242, 184, 59, 0.35);
+      background: rgba(255, 253, 248, 0.06);
+      color: var(--cream-muted);
+    }
+
+    /* ================= FLOATING BOTTOM OPTIONS ================= */
+    .options-dock {
+      position: absolute;
+      left: 2.5%;
+      right: 2.5%;
+      bottom: 2.2%;
+      z-index: 20;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(12px, 1.6vw, 24px);
+    }
+
+    .option-btn {
+      height: clamp(60px, 9vh, 92px);
+      border-radius: 20px;
+      border: 3px solid var(--amber);
+      background: rgba(11, 26, 21, 0.90);
+      color: var(--amber-soft);
+      font-size: clamp(23px, 2.3vw, 37px);
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 16px;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      transition: transform 0.12s ease, background 0.14s ease, color 0.14s ease;
+    }
+
+    .option-btn:hover {
+      background: linear-gradient(180deg, #F8CA56 0%, #E6A625 100%);
+      color: #11201A;
+      transform: translateY(-2px);
+    }
+
+    .option-btn:active { transform: scale(0.97); }
+
+    /* ================= REVEAL OVERLAY (2–3M READABLE) ================= */
+    .reveal-hud {
+      position: absolute;
+      inset: 0;
+      z-index: 22;
+      pointer-events: none;
+      visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 1.6% 3% 0;
+      gap: clamp(8px, 1.1vh, 14px);
+      opacity: 0;
+      transform: translateY(-10px);
+      transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.1s, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.1s, visibility 0.4s;
+    }
+
+    .reveal-hud.open {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .reveal-hud.open .feedback-banner,
+    .reveal-hud.open .quick-info-overlay.is-visible,
+    .reveal-hud.open .qi-show-btn {
+      pointer-events: auto;
+    }
+
+    .feedback-banner {
+      pointer-events: none;
+      padding: clamp(7px, 1.05vh, 12px) clamp(24px, 2.8vw, 40px);
+      border-radius: 999px;
+      font-size: clamp(22px, 2.3vw, 36px);
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(8px);
+      border: 2.5px solid rgba(255, 255, 255, 0.5);
+      text-align: center;
+    }
+
+    .feedback-banner.correct {
+      background: var(--emerald-bg);
+      border-color: #86EFAC;
+      color: #F0FDF4;
+    }
+
+    .feedback-banner.incorrect {
+      background: var(--coral-bg);
+      border-color: #FCA5A5;
+      color: #FEF2F2;
+    }
+
+    .points-chip {
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: var(--amber);
+      color: #11201A;
+      font-size: clamp(16px, 1.45vw, 24px);
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .quick-info-overlay {
+      pointer-events: none;
+      width: min(94%, 1520px);
+      background: rgba(10, 28, 22, 0.80);
+      border: 2.5px solid rgba(242, 184, 59, 0.88);
+      border-radius: 26px;
+      padding: clamp(12px, 1.65vh, 22px) clamp(20px, 2.5vw, 36px);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 16px 42px rgba(0, 0, 0, 0.48);
+      display: flex;
+      flex-direction: column;
+      gap: clamp(8px, 1.15vh, 14px);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-18px) scale(0.985);
+      transition:
+        opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0.65s;
+    }
+
+    .quick-info-overlay.is-visible {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+    }
+
+    .qi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .qi-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .qi-animal-name {
+      font-size: clamp(30px, 3vw, 48px);
+      font-weight: 900;
+      color: var(--amber);
+      line-height: 1;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    .qi-toggle-btn {
+      flex-shrink: 0;
+      padding: clamp(7px, 1vh, 11px) clamp(16px, 1.6vw, 24px);
+      border-radius: 999px;
+      border: 2px solid rgba(242, 184, 59, 0.65);
+      background: rgba(7, 12, 10, 0.55);
+      color: var(--amber-soft);
+      font-size: clamp(15px, 1.3vw, 20px);
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .qi-toggle-btn.speaking {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #11201A;
+      animation: speakPulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes speakPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(242, 184, 59, 0.5); }
+      50% { box-shadow: 0 0 0 7px rgba(242, 184, 59, 0); }
+    }
+
+    .qi-fact.is-speaking {
+      color: #FFF7D6;
+      text-shadow: 0 0 14px rgba(242, 184, 59, 0.35);
+      transition: color 0.25s ease, text-shadow 0.25s ease;
+    }
+
+    .qi-toggle-btn:hover {
+      background: var(--amber);
+      color: #11201A;
+    }
+
+    .qi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(8px, 1.2vw, 16px);
+    }
+
+    .qi-cell {
+      background: rgba(255, 253, 248, 0.10);
+      border: 1.5px solid rgba(255, 253, 248, 0.22);
+      border-radius: 16px;
+      padding: clamp(8px, 1.2vh, 14px) clamp(12px, 1.3vw, 18px);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .qi-k {
+      font-size: clamp(13px, 1.05vw, 17px);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--amber-soft);
+    }
+
+    .qi-v {
+      font-size: clamp(18px, 1.75vw, 27px);
+      font-weight: 900;
+      color: var(--cream);
+      line-height: 1.15;
+    }
+
+    .qi-fact {
+      font-size: clamp(20px, 2vw, 31px);
+      line-height: 1.32;
+      font-weight: 700;
+      color: var(--cream);
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+
+    .qi-show-btn {
+      pointer-events: none;
+      position: absolute;
+      top: 2.2%;
+      left: 2.2%;
+      z-index: 26;
+      padding: clamp(9px, 1.2vh, 14px) clamp(18px, 1.8vw, 26px);
+      border-radius: 999px;
+      border: 2px solid var(--amber);
+      background: rgba(10, 28, 22, 0.85);
+      color: var(--amber-soft);
+      font-size: clamp(16px, 1.45vw, 22px);
+      font-weight: 800;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .qi-show-btn:hover {
+      background: var(--amber);
+      color: #11201A;
+    }
+
+    /* ================= FLOATING REVEAL ACTIONS ================= */
+    .reveal-actions-float {
+      position: absolute;
+      right: 2.2%;
+      bottom: 3.4%;
+      z-index: 26;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: clamp(10px, 1.3vh, 16px);
+    }
+
+    .action-btn {
+      height: clamp(54px, 7.6vh, 76px);
+      padding: 0 clamp(22px, 2.2vw, 34px);
+      border-radius: 999px;
+      font-size: clamp(18px, 1.7vw, 26px);
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      white-space: nowrap;
+      backdrop-filter: blur(8px);
+      transition: transform 0.12s ease, background 0.14s ease;
+    }
+
+    .action-btn:active { transform: scale(0.96); }
+
+    .action-btn.secondary {
+      background: rgba(10, 26, 21, 0.84);
+      border: 2.5px solid rgba(255, 253, 248, 0.65);
+      color: var(--cream);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .action-btn.secondary:hover {
+      border-color: var(--amber);
+      background: rgba(22, 56, 46, 0.94);
+    }
+
+    .action-btn.primary {
+      background: linear-gradient(180deg, #F8CA56 0%, #E6A625 100%);
+      border: 2.5px solid #FFE291;
+      color: #11201A;
+      font-size: clamp(20px, 1.85vw, 28px);
+      box-shadow: 0 10px 28px rgba(242, 184, 59, 0.4);
+    }
+
+    .action-btn.primary:hover { transform: translateY(-2px); }
+
+    /* ================= VIDEO PROGRESS BAR ================= */
+    .video-progress-track {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.18);
+      z-index: 25;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .video-progress-track.open { opacity: 1; }
+
+    .video-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--amber), #FFE291);
+    }
+
+    /* ================= SUMMARY SCREEN ================= */
+    #summaryScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 450;
+      background: rgba(7, 12, 10, 0.88);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .summary-card {
+      width: min(620px, 92vw);
+      background: linear-gradient(160deg, #16382E, #0E221C);
+      border: 3px solid var(--amber);
+      border-radius: 28px;
+      padding: 40px 44px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+    }
+
+    .summary-card h2 {
+      font-size: clamp(36px, 3.6vw, 48px);
+      font-weight: 900;
+      color: var(--amber);
+    }
+
+    .summary-stats {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .stat-box {
+      background: rgba(7, 12, 10, 0.45);
+      border: 1.5px solid rgba(242, 184, 59, 0.35);
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .stat-val {
+      font-size: 40px;
+      font-weight: 900;
+      color: var(--cream);
+    }
+
+    .stat-lbl {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--amber-soft);
+      margin-top: 4px;
+    }
+
+    /* ================= CALIBRATION MODE ================= */
+    #calibrationModal {
+      position: fixed;
+      inset: 0;
+      z-index: 800;
+      background: #09110E;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .cal-topbar {
+      height: 50px;
+      flex-shrink: 0;
+      background: #132E25;
+      border-bottom: 1px solid rgba(242, 184, 59, 0.32);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .cal-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--amber);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cal-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cal-body {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 14px;
+      padding: 12px 16px;
+      overflow: hidden;
+    }
+
+    .cal-stage-pane {
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: #050908;
+      border: 1px solid rgba(255, 253, 248, 0.14);
+      border-radius: 16px;
+      padding: 12px;
+    }
+
+    .cal-stage-hint {
+      font-size: 13px;
+      color: var(--cream-muted);
+      font-weight: 600;
+    }
+
+    .cal-stage {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      width: min(100%, calc((100vh - 140px) * 16 / 9));
+      max-height: 100%;
+      background: #070C0A;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 2px solid rgba(242, 184, 59, 0.45);
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .cal-stage video,
+    .cal-stage canvas.fallback-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+    }
+
+    #calMaskSvg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    .cal-boxes-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 8;
+    }
+
+    .cal-box-overlay {
+      position: absolute;
+      border: 2px dashed rgba(255, 253, 248, 0.65);
+      border-radius: 6px;
+      pointer-events: none;
+    }
+
+    .cal-box-overlay.active {
+      border: 2.5px solid var(--amber);
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(242, 184, 59, 0.35);
+    }
+
+    .cal-box-tag {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      background: rgba(11, 20, 17, 0.85);
+      color: var(--cream);
+      border: 1px solid rgba(255, 253, 248, 0.4);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .cal-box-overlay.active .cal-box-tag {
+      background: var(--amber);
+      color: #11201A;
+      border-color: #FFFDF8;
+    }
+
+    .cal-handle {
+      display: none;
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background: var(--amber);
+      border: 1.5px solid #FFFDF8;
+      border-radius: 2px;
+    }
+
+    .cal-box-overlay.active .cal-handle { display: block; }
+    .cal-handle.tl { top: -5px; left: -5px; }
+    .cal-handle.tr { top: -5px; right: -5px; }
+    .cal-handle.bl { bottom: -5px; left: -5px; }
+    .cal-handle.br { bottom: -5px; right: -5px; }
+
+    .cal-preview-clue-hud {
+      position: absolute;
+      z-index: 12;
+      max-width: 68%;
+      background: rgba(7, 14, 12, 0.84);
+      border: 2px solid rgba(242, 184, 59, 0.65);
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      pointer-events: none;
+    }
+
+    .cal-preview-clue-hud.pos-top-left { top: 10.5%; left: 2.5%; }
+    .cal-preview-clue-hud.pos-top-right { top: 10.5%; right: 2.5%; }
+    .cal-preview-clue-hud.pos-bottom-left { bottom: 14%; left: 2.5%; }
+    .cal-preview-clue-hud.pos-bottom-right { bottom: 14%; right: 2.5%; }
+
+    .cal-sidebar {
+      min-height: 0;
+      background: #10241D;
+      border: 1px solid rgba(242, 184, 59, 0.25);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+    }
+
+    .cal-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .cal-label {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--amber-soft);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .cal-select, .cal-textarea {
+      width: 100%;
+      background: #08120F;
+      border: 1px solid rgba(255, 253, 248, 0.22);
+      border-radius: 9px;
+      color: var(--cream);
+      padding: 7px 9px;
+      font-size: 13px;
+    }
+
+    .cal-textarea {
+      resize: vertical;
+      min-height: 48px;
+      max-height: 82px;
+    }
+
+    .cal-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .cal-tab {
+      padding: 7px 6px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 253, 248, 0.22);
+      background: #08120F;
+      color: var(--cream-muted);
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .cal-tab.active {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #11201A;
+    }
+
+    .cal-sliders {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      background: rgba(7, 12, 10, 0.45);
+      border: 1px solid rgba(255, 253, 248, 0.12);
+      border-radius: 11px;
+      padding: 9px 10px;
+    }
+
+    .slider-row {
+      display: grid;
+      grid-template-columns: 52px 1fr 56px;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .slider-row label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--cream-muted);
+    }
+
+    .slider-row input[type="range"] {
+      accent-color: var(--amber);
+      cursor: pointer;
+    }
+
+    .slider-row input[type="number"] {
+      width: 56px;
+      padding: 4px 5px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 253, 248, 0.22);
+      background: #08120F;
+      color: var(--cream);
+      font-size: 12px;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .cal-btn-stack {
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .cal-btn {
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 253, 248, 0.25);
+      background: #1B4236;
+      color: var(--cream);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+
+    .cal-btn:hover { border-color: var(--amber); }
+
+    .cal-btn.amber {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #11201A;
+    }
+
+    .cal-btn.danger {
+      background: rgba(127, 29, 29, 0.45);
+      border-color: rgba(248, 113, 113, 0.45);
+      color: #FEE2E2;
+    }
+
+    .cal-btn.active {
+      background: #0EA5E9;
+      border-color: #7DD3FC;
+      color: #082F49;
+    }
+
+    /* EXPORT FALLBACK MODAL */
+    #exportModal {
+      position: fixed;
+      inset: 0;
+      z-index: 860;
+      background: rgba(0, 0, 0, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .export-card {
+      width: min(680px, 94vw);
+      background: #10241D;
+      border: 2px solid var(--amber);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .export-card textarea {
+      width: 100%;
+      height: 280px;
+      background: #070C0A;
+      color: #D1FAE5;
+      border: 1px solid rgba(255, 253, 248, 0.2);
+      border-radius: 10px;
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+
+    /* TOAST */
+    #toast {
+      position: fixed;
+      left: 50%;
+      bottom: 110px;
+      transform: translateX(-50%) translateY(16px);
+      z-index: 950;
+      background: rgba(14, 34, 28, 0.96);
+      border: 2px solid var(--amber);
+      color: var(--amber-soft);
+      padding: 12px 24px;
+      border-radius: 999px;
+      font-size: 16px;
+      font-weight: 800;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ================= TAP-TO-TRANSLATE (EN -> TR) ================= */
+    .tr-clause {
+      border-radius: 7px;
+      transition: background 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+    }
+
+    .tr-word {
+      cursor: pointer;
+      border-radius: 6px;
+      padding: 0 1px;
+      transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .tr-word:hover {
+      background: rgba(242, 184, 59, 0.18);
+      text-decoration: underline dotted rgba(242, 184, 59, 0.72);
+      text-underline-offset: 4px;
+    }
+
+    .tr-highlight {
+      background: rgba(242, 184, 59, 0.34) !important;
+      color: #FFF9E6 !important;
+      box-shadow: 0 0 0 2px rgba(242, 184, 59, 0.85);
+      border-radius: 6px;
+    }
+
+    .tr-phrase-btn {
+      cursor: pointer;
+      border-radius: 8px;
+      padding: 1px 4px;
+      margin: -1px -4px;
+      transition: background 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .tr-phrase-btn:hover {
+      background: rgba(242, 184, 59, 0.16);
+    }
+
+    #trBubble {
+      position: absolute;
+      z-index: 55;
+      max-width: min(560px, 86%);
+      min-width: 140px;
+      background: rgba(8, 22, 18, 0.96);
+      border: 2.5px solid var(--amber);
+      border-radius: 16px;
+      padding: 10px 18px 14px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.68);
+      backdrop-filter: blur(10px);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(6px);
+      transition: opacity 0.35s ease, transform 0.3s ease, visibility 0.35s ease;
+      overflow: hidden;
+    }
+
+    #trBubble.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    #trBubble.fading {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+
+    #trBubble::before {
+      content: "";
+      position: absolute;
+      top: -9px;
+      left: var(--arrow-x, 50%);
+      transform: translateX(-50%) rotate(45deg);
+      width: 14px;
+      height: 14px;
+      background: rgba(8, 22, 18, 0.96);
+      border-top: 2.5px solid var(--amber);
+      border-left: 2.5px solid var(--amber);
+      pointer-events: none;
+    }
+
+    #trBubble.is-above::before {
+      top: auto;
+      bottom: -9px;
+      border-top: none;
+      border-left: none;
+      border-bottom: 2.5px solid var(--amber);
+      border-right: 2.5px solid var(--amber);
+    }
+
+    .tr-bubble-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .tr-bubble-text {
+      font-size: clamp(20px, 1.95vw, 29px);
+      font-weight: 800;
+      line-height: 1.24;
+      color: var(--amber-soft);
+    }
+
+    .tr-expand-btn {
+      flex-shrink: 0;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(242, 184, 59, 0.6);
+      background: rgba(242, 184, 59, 0.14);
+      color: var(--amber);
+      font-size: clamp(12px, 1.05vw, 15px);
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .tr-expand-btn:hover {
+      background: var(--amber);
+      color: #11201A;
+    }
+
+    .tr-timer-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .tr-timer-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--amber);
+      transform-origin: left center;
+    }
+
+    #trBubble.open .tr-timer-fill.running {
+      animation: trCountdown 4s linear forwards;
+    }
+
+    @keyframes trCountdown {
+      from { transform: scaleX(1); }
+      to { transform: scaleX(0); }
+    }
+  </style>
+</head>
+<body>
+  <!-- PORTRAIT ORIENTATION GUARD -->
+  <div id="portraitGuard" role="dialog" aria-modal="true" aria-label="Rotate device to landscape">
+    <div class="rotate-icon-wrap">
+      <svg class="rotate-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="6" y="2" width="12" height="20" rx="2.5"></rect>
+        <line x1="12" y1="18" x2="12.01" y2="18" stroke-width="2.5"></line>
+      </svg>
+    </div>
+    <h1>Rotate to Landscape Mode</h1>
+    <p>Please turn your device sideways to play Animapedia Quiz.</p>
+    <button type="button" class="portrait-btn" id="rotateLandscapeBtn">Switch to Landscape</button>
+    <div class="portrait-status" id="portraitStatus"></div>
+  </div>
+
+  <div class="app">
+    <!-- CLEAN START SCREEN -->
+    <section id="startScreen" aria-label="Start screen">
+      <div class="crest-badge" aria-hidden="true">
+        <svg viewBox="0 0 64 64" fill="none">
+          <path d="M16 24c0-9 7-16 16-16s16 7 16 16v14c0 10-7 18-16 18s-16-8-16-18V24z" fill="#F2B83B"/>
+          <path d="M16 14l9 6-5 5-4-11zm32 0l-9 6 5 5 4-11z" fill="#FCE8B6"/>
+          <circle cx="24" cy="28" r="7.5" fill="#16382E"/>
+          <circle cx="40" cy="28" r="7.5" fill="#16382E"/>
+          <circle cx="24" cy="28" r="3.4" fill="#FFFDF8"/>
+          <circle cx="40" cy="28" r="3.4" fill="#FFFDF8"/>
+          <circle cx="25" cy="27" r="1.4" fill="#11201A"/>
+          <circle cx="41" cy="27" r="1.4" fill="#11201A"/>
+          <path d="M32 31l-4 7h8l-4-7z" fill="#DF6B49"/>
+          <path d="M22 44c3.5 3 16.5 3 20 0" stroke="#16382E" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <div class="start-title-group">
+        <h1 class="start-title">Animapedia <span>Quiz</span></h1>
+        <p class="start-sub">Wild Animals</p>
+      </div>
+
+      <button type="button" class="play-btn" id="playBtn">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M6 4l15 8-15 8V4z"></path>
+        </svg>
+        PLAY
+      </button>
+
+      <button type="button" class="menu-toggle-btn start-fs-btn" id="startFsBtn" title="Toggle Fullscreen" aria-label="Toggle Fullscreen">
+        <svg class="fs-icon-enter" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 3 21 3 21 9"></polyline>
+          <polyline points="9 21 3 21 3 15"></polyline>
+          <line x1="21" y1="3" x2="14" y2="10"></line>
+          <line x1="3" y1="21" x2="10" y2="14"></line>
+        </svg>
+        <svg class="fs-icon-exit hidden" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="4 14 10 14 10 20"></polyline>
+          <polyline points="20 10 14 10 14 4"></polyline>
+          <line x1="14" y1="10" x2="21" y2="3"></line>
+          <line x1="3" y1="21" x2="10" y2="14"></line>
+        </svg>
+      </button>
+
+      <button type="button" class="corner-cal-btn" id="startCalBtn" title="Double-click or press Ctrl+Shift+E for Calibration Mode" aria-label="Calibration Mode">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"></path>
+        </svg>
+      </button>
+    </section>
+
+    <!-- FULL-BLEED QUIZ SCREEN -->
+    <section id="quizScreen" class="hidden" aria-label="Quiz screen">
+      <div class="video-stage" id="videoStage">
+        <!-- LIVE BLURRED VIDEO BACKDROP (ACTIVE WHEN DOCKED) -->
+        <div class="backdrop-layer" id="backdropLayer" aria-hidden="true">
+          <canvas id="backdropCanvas" width="160" height="90"></canvas>
+        </div>
+
+        <!-- SHARP VIDEO FRAME (SCALES 1.0 -> 0.53 ON BEAT 2) -->
+        <div class="video-frame" id="videoFrame">
+          <video id="animalVideo" preload="auto" muted playsinline></video>
+          <canvas id="fallbackCanvas" class="fallback-canvas hidden" width="1280" height="720"></canvas>
+          <div class="video-progress-track" id="videoProgressTrack">
+            <div class="video-progress-fill" id="videoProgressFill"></div>
+          </div>
+        </div>
+
+        <!-- CUMULATIVE SVG MASK CURTAIN -->
+        <svg id="maskOverlay" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <mask id="revealMask">
+              <rect x="0" y="0" width="100" height="100" fill="#ffffff"></rect>
+              <rect id="maskHole0" class="mask-hole" x="0" y="0" width="0" height="0" rx="1.1" ry="1.95" fill="#000000"></rect>
+              <rect id="maskHole1" class="mask-hole" x="0" y="0" width="0" height="0" rx="1.1" ry="1.95" fill="#000000"></rect>
+              <rect id="maskHole2" class="mask-hole" x="0" y="0" width="0" height="0" rx="1.1" ry="1.95" fill="#000000"></rect>
+            </mask>
+          </defs>
+          <rect x="0" y="0" width="100" height="100" fill="#070C0A" mask="url(#revealMask)"></rect>
+          <g id="cutoutFrames">
+            <rect id="cutoutFrame0" class="cutout-frame" x="0" y="0" width="0" height="0" rx="1.1" ry="1.95"></rect>
+            <rect id="cutoutFrame1" class="cutout-frame" x="0" y="0" width="0" height="0" rx="1.1" ry="1.95"></rect>
+            <rect id="cutoutFrame2" class="cutout-frame" x="0" y="0" width="0" height="0" rx="1.1" ry="1.95"></rect>
+          </g>
+        </svg>
+
+        <!-- CRISP NUMBER BADGES -->
+        <div class="cutout-badges" id="cutoutBadges" aria-hidden="true">
+          <div class="cutout-badge" id="cutoutBadge0">1</div>
+          <div class="cutout-badge" id="cutoutBadge1">2</div>
+          <div class="cutout-badge" id="cutoutBadge2">3</div>
+        </div>
+
+        <!-- TOP-CENTER QUESTION TITLE -->
+        <div class="stage-question" id="stageQuestion">WHAT ANIMAL IS IT?</div>
+
+        <!-- FULLSCREEN & SUBTLE TEACHER MENU -->
+        <div class="corner-controls" id="teacherMenuWrap">
+          <div class="corner-btn-row">
+            <button type="button" class="menu-toggle-btn" id="quizFsBtn" title="Toggle Fullscreen" aria-label="Toggle Fullscreen">
+              <svg class="fs-icon-enter" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 3 21 3 21 9"></polyline>
+                <polyline points="9 21 3 21 3 15"></polyline>
+                <line x1="21" y1="3" x2="14" y2="10"></line>
+                <line x1="3" y1="21" x2="10" y2="14"></line>
+              </svg>
+              <svg class="fs-icon-exit hidden" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="4 14 10 14 10 20"></polyline>
+                <polyline points="20 10 14 10 14 4"></polyline>
+                <line x1="14" y1="10" x2="21" y2="3"></line>
+                <line x1="3" y1="21" x2="10" y2="14"></line>
+              </svg>
+            </button>
+            <button type="button" class="menu-toggle-btn" id="menuToggleBtn" aria-expanded="false" aria-label="Menu">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+                <line x1="4" y1="6" x2="20" y2="6"></line>
+                <line x1="4" y1="12" x2="20" y2="12"></line>
+                <line x1="4" y1="18" x2="20" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+          <div class="teacher-menu hidden" id="teacherMenu" role="menu">
+            <div class="tm-stats">
+              <span id="roundCounter">Drill #1</span>
+              <span class="tm-score" id="scorePill">Score: 0</span>
+            </div>
+            <button type="button" class="tm-btn" id="menuFsBtn">
+              <span>Fullscreen</span>
+              <span id="menuFsState">OFF</span>
+            </button>
+            <button type="button" class="tm-btn" id="autoNextToggle">
+              <span>Auto-Next</span>
+              <span id="autoNextState">OFF</span>
+            </button>
+            <button type="button" class="tm-btn" id="hudCalBtn">
+              <span>Calibration Mode</span>
+              <span style="opacity:0.65;font-size:12px;">Ctrl+Shift+E</span>
+            </button>
+            <button type="button" class="tm-btn" id="homeBtn">
+              <span>Start Screen</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- FLOATING CLUE OVERLAY -->
+        <aside class="clue-hud pos-top-left" id="clueHud" aria-live="polite">
+          <div class="clue-list" id="clueList"></div>
+          <div class="clue-hud-footer">
+            <div class="clue-progress">
+              <span class="clue-dot active" id="dot0"></span>
+              <span class="clue-dot" id="dot1"></span>
+              <span class="clue-dot" id="dot2"></span>
+              <span id="clueCountText">Clue 1 / 3</span>
+            </div>
+            <button type="button" class="next-clue-btn" id="nextClueBtn">
+              Next Clue
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </button>
+          </div>
+        </aside>
+
+        <!-- FLOATING BOTTOM ANSWER OPTIONS -->
+        <div class="options-dock" id="optionsGrid"></div>
+
+        <!-- LARGE REVEAL OVERLAY -->
+        <div class="reveal-hud" id="revealHud" aria-live="polite">
+          <div class="feedback-banner correct" id="feedbackBanner">
+            <span id="feedbackText">You are correct!</span>
+            <span class="points-chip hidden" id="pointsChip">+3 pts</span>
+          </div>
+
+          <div class="quick-info-overlay" id="quickInfoOverlay">
+            <div class="qi-top">
+              <span class="qi-animal-name" id="qiAnimalName">Lizard</span>
+              <div class="qi-top-actions">
+                <button type="button" class="qi-toggle-btn" id="qiSpeakBtn" title="Listen to narration" aria-label="Listen to description">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                  </svg>
+                  <span id="qiSpeakLabel">Listen</span>
+                </button>
+                <button type="button" class="qi-toggle-btn" id="qiHideBtn">Hide Info</button>
+              </div>
+            </div>
+            <div class="qi-grid" id="qiGrid"></div>
+            <p class="qi-fact" id="qiFact"></p>
+          </div>
+
+          <button type="button" class="qi-show-btn hidden" id="qiShowBtn">Show Info</button>
+        </div>
+
+        <audio id="factAudio" preload="auto"></audio>
+
+        <!-- FLOATING REVEAL ACTIONS -->
+        <div class="reveal-actions-float hidden" id="revealActions">
+          <button type="button" class="action-btn secondary" id="replayBtn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="1 4 1 10 7 10"></polyline>
+              <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+            </svg>
+            Replay
+          </button>
+          <button type="button" class="action-btn primary" id="nextAnimalBtn">
+            <span id="nextAnimalLabel">Next Animal</span>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </button>
+        </div>
+
+        <!-- FLOATING TURKISH TRANSLATION BUBBLE -->
+        <div id="trBubble" role="status" aria-live="polite">
+          <div class="tr-bubble-row">
+            <span class="tr-bubble-text" id="trBubbleText"></span>
+            <button type="button" class="tr-expand-btn hidden" id="trExpandBtn">Cümle parçası &#9656;</button>
+          </div>
+          <div class="tr-timer-bar"><div class="tr-timer-fill" id="trTimerFill"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SUMMARY SCREEN (MULTI-ANIMAL DECKS) -->
+    <section id="summaryScreen" class="hidden" aria-label="Quiz summary">
+      <div class="summary-card">
+        <h2>Great Job!</h2>
+        <div class="summary-stats">
+          <div class="stat-box">
+            <div class="stat-val" id="sumScore">0</div>
+            <div class="stat-lbl">Score</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="sumAccuracy">0%</div>
+            <div class="stat-lbl">Correct</div>
+          </div>
+        </div>
+        <button type="button" class="play-btn" id="drillAgainBtn">Play Again</button>
+      </div>
+    </section>
+
+    <!-- CALIBRATION MODE -->
+    <section id="calibrationModal" class="hidden" role="dialog" aria-modal="true" aria-label="Crop Calibration Mode">
+      <div class="cal-topbar">
+        <div class="cal-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+            <line x1="3" y1="9" x2="21" y2="9"></line>
+            <line x1="9" y1="21" x2="9" y2="9"></line>
+          </svg>
+          Calibration Mode &mdash; Drag on Frame 0 to Draw Cutouts
+        </div>
+        <div class="cal-top-actions">
+          <button type="button" class="cal-btn" id="calPreviewToggle">Preview Student View: OFF</button>
+          <button type="button" class="cal-btn" id="calCloseBtn">Close (Esc)</button>
+        </div>
+      </div>
+
+      <div class="cal-body">
+        <div class="cal-stage-pane">
+          <div class="cal-stage" id="calStage">
+            <video id="calVideo" preload="auto" muted playsinline></video>
+            <canvas id="calFallbackCanvas" class="fallback-canvas hidden" width="1280" height="720"></canvas>
+
+            <svg id="calMaskSvg" viewBox="0 0 100 100" preserveAspectRatio="none">
+              <defs>
+                <mask id="calMaskDef">
+                  <rect x="0" y="0" width="100" height="100" fill="#ffffff"></rect>
+                  <rect id="calHole0" x="0" y="0" width="0" height="0" rx="1.1" ry="1.95" fill="#000000"></rect>
+                  <rect id="calHole1" x="0" y="0" width="0" height="0" rx="1.1" ry="1.95" fill="#000000"></rect>
+                  <rect id="calHole2" x="0" y="0" width="0" height="0" rx="1.1" ry="1.95" fill="#000000"></rect>
+                </mask>
+              </defs>
+              <rect id="calCurtain" x="0" y="0" width="100" height="100" fill="#070C0A" fill-opacity="0.68" mask="url(#calMaskDef)"></rect>
+            </svg>
+
+            <div class="cal-boxes-layer" id="calBoxesLayer">
+              <div class="cal-box-overlay" id="calBox0">
+                <span class="cal-box-tag">Clue 1</span>
+                <span class="cal-handle tl"></span><span class="cal-handle tr"></span>
+                <span class="cal-handle bl"></span><span class="cal-handle br"></span>
+              </div>
+              <div class="cal-box-overlay" id="calBox1">
+                <span class="cal-box-tag">Clue 2</span>
+                <span class="cal-handle tl"></span><span class="cal-handle tr"></span>
+                <span class="cal-handle bl"></span><span class="cal-handle br"></span>
+              </div>
+              <div class="cal-box-overlay" id="calBox2">
+                <span class="cal-box-tag">Clue 3</span>
+                <span class="cal-handle tl"></span><span class="cal-handle tr"></span>
+                <span class="cal-handle bl"></span><span class="cal-handle br"></span>
+              </div>
+            </div>
+
+            <div class="cal-preview-clue-hud hidden pos-top-left" id="calPreviewHud"></div>
+          </div>
+          <div class="cal-stage-hint" id="calStageHint">Click and drag anywhere on Frame 0 to set the active clue's cutout rectangle (min size 5%).</div>
+        </div>
+
+        <aside class="cal-sidebar">
+          <div class="cal-field">
+            <label class="cal-label" for="calAnimalSelect">Animal</label>
+            <select id="calAnimalSelect" class="cal-select"></select>
+          </div>
+
+          <div class="cal-field">
+            <span class="cal-label">Active Clue</span>
+            <div class="cal-tabs">
+              <button type="button" class="cal-tab active" data-clue="0">Clue 1</button>
+              <button type="button" class="cal-tab" data-clue="1">Clue 2</button>
+              <button type="button" class="cal-tab" data-clue="2">Clue 3</button>
+            </div>
+          </div>
+
+          <div class="cal-field">
+            <label class="cal-label" for="calClueText">Clue Text</label>
+            <textarea id="calClueText" class="cal-textarea"></textarea>
+          </div>
+
+          <div class="cal-field">
+            <label class="cal-label" for="calCluesPos">Clue Box Corner</label>
+            <select id="calCluesPos" class="cal-select">
+              <option value="top-left">Top Left</option>
+              <option value="top-right">Top Right</option>
+              <option value="bottom-left">Bottom Left</option>
+              <option value="bottom-right">Bottom Right</option>
+            </select>
+          </div>
+
+          <div class="cal-field">
+            <span class="cal-label">Cutout Edges (%)</span>
+            <div class="cal-sliders">
+              <div class="slider-row">
+                <label for="numTop">Top</label>
+                <input type="range" id="rangeTop" min="0" max="95" step="0.5" />
+                <input type="number" id="numTop" min="0" max="95" step="0.5" />
+              </div>
+              <div class="slider-row">
+                <label for="numRight">Right</label>
+                <input type="range" id="rangeRight" min="0" max="95" step="0.5" />
+                <input type="number" id="numRight" min="0" max="95" step="0.5" />
+              </div>
+              <div class="slider-row">
+                <label for="numBottom">Bottom</label>
+                <input type="range" id="rangeBottom" min="0" max="95" step="0.5" />
+                <input type="number" id="numBottom" min="0" max="95" step="0.5" />
+              </div>
+              <div class="slider-row">
+                <label for="numLeft">Left</label>
+                <input type="range" id="rangeLeft" min="0" max="95" step="0.5" />
+                <input type="number" id="numLeft" min="0" max="95" step="0.5" />
+              </div>
+            </div>
+          </div>
+
+          <div class="cal-btn-stack">
+            <button type="button" class="cal-btn amber" id="calCopyBtn">Copy Updated ANIMALS JS Block</button>
+            <button type="button" class="cal-btn danger" id="calResetBtn">Reset Drafts</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- EXPORT FALLBACK MODAL -->
+    <div id="exportModal" class="hidden" role="dialog" aria-modal="true" aria-label="Export ANIMALS JS Block">
+      <div class="export-card">
+        <div class="cal-title">Copy Updated ANIMALS JS Block</div>
+        <textarea id="exportTextarea" readonly></textarea>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button type="button" class="cal-btn amber" id="exportSelectCopyBtn">Select &amp; Copy</button>
+          <button type="button" class="cal-btn" id="exportCloseBtn">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =====================================================================
+       * INLINE ANIMAL QUIZ DATA
+       * Add more animals by dropping a normalized .mp4 into ./videos/ and
+       * appending a new object following the Lizard template below.
+       * Use Calibration Mode (Ctrl + Shift + E) to visually draw cutout boxes.
+       * ===================================================================== */
+      /* ================= TURKISH WORD GLOSSARY (GRADE 7 UNIT 4) ================= */
+      const WORD_GLOSSARY = {
+        animal: "hayvan",
+        animals: "hayvanlar",
+        what: "ne",
+        correct: "doğru",
+        incorrect: "yanlış",
+        group: "grup / tür",
+        lives: "yaşar",
+        eats: "yer",
+        blood: "kan",
+        reptile: "sürüngen",
+        reptiles: "sürüngenler",
+        bird: "kuş",
+        birds: "kuşlar",
+        mammal: "memeli",
+        mammals: "memeliler",
+        forest: "orman",
+        forests: "ormanlar",
+        desert: "çöl",
+        deserts: "çöller",
+        grassland: "çayır",
+        grasslands: "çayırlar",
+        insect: "böcek",
+        insects: "böcekler",
+        plant: "bitki",
+        plants: "bitkiler",
+        "cold-blooded": "soğukkanlı",
+        "warm-blooded": "sıcakkanlı",
+        very: "çok",
+        long: "uzun",
+        short: "kısa",
+        thin: "ince",
+        big: "büyük",
+        biggest: "en büyük",
+        small: "küçük",
+        green: "yeşil",
+        blue: "mavi",
+        yellow: "sarı",
+        brown: "kahverengi",
+        black: "siyah",
+        white: "beyaz",
+        tail: "kuyruk",
+        leg: "bacak",
+        legs: "bacaklar",
+        claw: "pençe",
+        claws: "pençeler",
+        climb: "tırmanmak",
+        rock: "kaya",
+        rocks: "kayalar",
+        tree: "ağaç",
+        trees: "ağaçlar",
+        scale: "pul",
+        scales: "pullar",
+        cover: "kaplamak",
+        head: "baş / kafa",
+        body: "vücut",
+        bodies: "vücutlar",
+        feather: "tüy",
+        feathers: "tüyler",
+        wing: "kanat",
+        wings: "kanatlar",
+        fly: "uçmak",
+        cannot: "-amaz / yapamaz",
+        neck: "boyun",
+        eye: "göz",
+        eyes: "gözler",
+        beak: "gaga",
+        run: "koşmak",
+        fast: "hızlı",
+        lizard: "kertenkele",
+        lizards: "kertenkeleler",
+        ostrich: "deve kuşu",
+        ostriches: "deve kuşları",
+        crocodile: "timsah",
+        snake: "yılan",
+        turtle: "kaplumbağa",
+        eagle: "kartal",
+        penguin: "penguen",
+        owl: "baykuş"
+      };
+
+      const DEFAULT_ANIMALS = [
+        {
+          id: "lizard",
+          name: "Lizard",
+          nameTr: "Kertenkele",
+          video: "./videos/lizard.mp4",
+          audio: "./audio/lizard.wav",
+          cluesPos: "top-left",
+          options: ["Lizard", "Crocodile", "Snake", "Turtle"],
+          clues: [
+            {
+              label: "Tail",
+              text: "It has a very long, thin green tail.",
+              crop: { top: 46, right: 55, bottom: 15, left: 0 },
+              clauses: [
+                { en: "It has", tr: "Onun ... vardır." },
+                {
+                  en: "a very long, thin green tail.",
+                  tr: "...çok uzun, ince yeşil bir kuyruğu...",
+                  words: { very: "çok", long: "uzun", thin: "ince", green: "yeşil", tail: "kuyruk" }
+                }
+              ]
+            },
+            {
+              label: "Leg & Claws",
+              text: "It has short legs and small claws to climb rocks and trees.",
+              crop: { top: 53, right: 32, bottom: 14, left: 50 },
+              clauses: [
+                {
+                  en: "It has short legs",
+                  tr: "Kısa bacakları...",
+                  words: { short: "kısa", legs: "bacaklar" }
+                },
+                {
+                  en: "and small claws",
+                  tr: "...ve küçük pençeleri vardır...",
+                  words: { small: "küçük", claws: "pençeler" }
+                },
+                {
+                  en: "to climb rocks and trees.",
+                  tr: "...kayalara ve ağaçlara tırmanmak için.",
+                  words: { climb: "tırmanmak", rocks: "kayalar", trees: "ağaçlar" }
+                }
+              ]
+            },
+            {
+              label: "Head & Scales",
+              text: "Small green and blue scales cover its head and body.",
+              crop: { top: 24, right: 4, bottom: 48, left: 74 },
+              clauses: [
+                {
+                  en: "Small green and blue scales",
+                  tr: "Küçük yeşil ve mavi pullar...",
+                  words: { small: "küçük", green: "yeşil", blue: "mavi", scales: "pullar" }
+                },
+                {
+                  en: "cover its head and body.",
+                  tr: "...başını ve vücudunu kaplar.",
+                  words: { cover: "kaplamak", head: "baş / kafa", body: "vücut" }
+                }
+              ]
+            }
+          ],
+          quickInfo: {
+            class: "Reptile",
+            classTr: "Sürüngen",
+            habitat: "Forests & Deserts",
+            habitatTr: "Ormanlar ve Çöller",
+            diet: "Insects & Plants",
+            dietTr: "Böcekler ve Bitkiler",
+            blood: "Cold-blooded",
+            bloodTr: "Soğukkanlı",
+            fact: "Lizards are cold-blooded reptiles. Small scales cover their bodies, and they can climb rocks and trees.",
+            factClauses: [
+              {
+                en: "Lizards are cold-blooded reptiles.",
+                tr: "Kertenkeleler soğukkanlı sürüngenlerdir.",
+                words: { lizards: "kertenkeleler", "cold-blooded": "soğukkanlı", reptiles: "sürüngenler" }
+              },
+              {
+                en: "Small scales cover their bodies,",
+                tr: "Küçük pullar vücutlarını kaplar...",
+                words: { small: "küçük", scales: "pullar", cover: "kaplamak", bodies: "vücutlar" }
+              },
+              {
+                en: "and they can climb rocks and trees.",
+                tr: "...ve kayalara, ağaçlara tırmanabilirler.",
+                words: { climb: "tırmanmak", rocks: "kayalar", trees: "ağaçlar" }
+              }
+            ]
+          }
+        },
+        {
+          id: "ostrich",
+          name: "Ostrich",
+          nameTr: "Deve kuşu",
+          video: "./videos/ostrich.mp4",
+          audio: "./audio/ostrich.wav",
+          cluesPos: "top-right",
+          options: ["Ostrich", "Eagle", "Penguin", "Owl"],
+          clues: [
+            {
+              label: "Feathers",
+              text: "It has big feathers, but it cannot fly.",
+              crop: { top: 50, right: 16, bottom: 15, left: 66 },
+              clauses: [
+                {
+                  en: "It has big feathers,",
+                  tr: "Büyük tüyleri vardır...",
+                  words: { big: "büyük", feathers: "tüyler" }
+                },
+                {
+                  en: "but it cannot fly.",
+                  tr: "...ama uçamaz.",
+                  words: { cannot: "-amaz / yapamaz", fly: "uçmak" }
+                }
+              ]
+            },
+            {
+              label: "Neck",
+              text: "It has a very long, thin neck.",
+              crop: { top: 21, right: 51, bottom: 51, left: 39 },
+              clauses: [
+                { en: "It has", tr: "Onun ... vardır." },
+                {
+                  en: "a very long, thin neck.",
+                  tr: "...çok uzun, ince bir boynu...",
+                  words: { very: "çok", long: "uzun", thin: "ince", neck: "boyun" }
+                }
+              ]
+            },
+            {
+              label: "Head & Beak",
+              text: "It has a small head, big eyes and a short beak.",
+              crop: { top: 5, right: 50, bottom: 81, left: 38 },
+              clauses: [
+                {
+                  en: "It has a small head,",
+                  tr: "Küçük bir başı...",
+                  words: { small: "küçük", head: "baş / kafa" }
+                },
+                {
+                  en: "big eyes",
+                  tr: "...büyük gözleri...",
+                  words: { big: "büyük", eyes: "gözler" }
+                },
+                {
+                  en: "and a short beak.",
+                  tr: "...ve kısa bir gagası vardır.",
+                  words: { short: "kısa", beak: "gaga" }
+                }
+              ]
+            }
+          ],
+          quickInfo: {
+            class: "Bird",
+            classTr: "Kuş",
+            habitat: "Grasslands & Deserts",
+            habitatTr: "Çayırlar ve Çöller",
+            diet: "Plants & Insects",
+            dietTr: "Bitkiler ve Böcekler",
+            blood: "Warm-blooded",
+            bloodTr: "Sıcakkanlı",
+            fact: "Ostriches are the biggest birds. They have wings, but they cannot fly. They can run very fast.",
+            factClauses: [
+              {
+                en: "Ostriches are the biggest birds.",
+                tr: "Deve kuşları en büyük kuşlardır.",
+                words: { ostriches: "deve kuşları", biggest: "en büyük", birds: "kuşlar" }
+              },
+              {
+                en: "They have wings,",
+                tr: "Kanatları vardır...",
+                words: { wings: "kanatlar" }
+              },
+              {
+                en: "but they cannot fly.",
+                tr: "...ama uçamazlar.",
+                words: { cannot: "-amazlar", fly: "uçmak" }
+              },
+              {
+                en: "They can run very fast.",
+                tr: "Çok hızlı koşabilirler.",
+                words: { run: "koşmak", very: "çok", fast: "hızlı" }
+              }
+            ]
+          }
+        }
+      ];
+
+      const DRAFT_STORAGE_KEY = "apquiz_animals_draft_v4";
+
+      function cloneData(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function loadAnimals() {
+        try {
+          const raw = localStorage.getItem(DRAFT_STORAGE_KEY);
+          if (!raw) return cloneData(DEFAULT_ANIMALS);
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        } catch (err) {
+          // Ignore invalid localStorage drafts
+        }
+        return cloneData(DEFAULT_ANIMALS);
+      }
+
+      function saveAnimalsDraft() {
+        try {
+          localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(ANIMALS));
+        } catch (err) {
+          // Ignore storage quota errors
+        }
+      }
+
+      let ANIMALS = loadAnimals();
+
+      /* ================= STATE ================= */
+      const state = {
+        screen: "start",
+        deck: [],
+        deckIndex: 0,
+        drillCount: 0,
+        clueIndex: 0,
+        phase: "clue",
+        score: 0,
+        correctCount: 0,
+        selectedOption: null,
+        isCorrect: false,
+        autoNext: false,
+        infoHidden: false,
+        videoDocked: false,
+        factAudioPlayed: false,
+        audioAvailable: false,
+        menuOpen: false,
+        currentOptions: [],
+        videoFailed: false,
+        calOpen: false,
+        calAnimalIdx: 0,
+        calClueIdx: 0,
+        calPreview: false,
+        calVideoFailed: false
+      };
+
+      /* ================= DOM HELPERS ================= */
+      const $ = (id) => document.getElementById(id);
+
+      const dom = {
+        rotateLandscapeBtn: $("rotateLandscapeBtn"),
+        portraitStatus: $("portraitStatus"),
+        startScreen: $("startScreen"),
+        playBtn: $("playBtn"),
+        startFsBtn: $("startFsBtn"),
+        startCalBtn: $("startCalBtn"),
+        quizScreen: $("quizScreen"),
+        summaryScreen: $("summaryScreen"),
+        videoStage: $("videoStage"),
+        backdropLayer: $("backdropLayer"),
+        backdropCanvas: $("backdropCanvas"),
+        videoFrame: $("videoFrame"),
+        animalVideo: $("animalVideo"),
+        fallbackCanvas: $("fallbackCanvas"),
+        maskOverlay: $("maskOverlay"),
+        maskHoles: [$("maskHole0"), $("maskHole1"), $("maskHole2")],
+        cutoutFrames: [$("cutoutFrame0"), $("cutoutFrame1"), $("cutoutFrame2")],
+        cutoutBadgesWrap: $("cutoutBadges"),
+        cutoutBadges: [$("cutoutBadge0"), $("cutoutBadge1"), $("cutoutBadge2")],
+        stageQuestion: $("stageQuestion"),
+        teacherMenuWrap: $("teacherMenuWrap"),
+        quizFsBtn: $("quizFsBtn"),
+        menuToggleBtn: $("menuToggleBtn"),
+        teacherMenu: $("teacherMenu"),
+        roundCounter: $("roundCounter"),
+        scorePill: $("scorePill"),
+        menuFsBtn: $("menuFsBtn"),
+        menuFsState: $("menuFsState"),
+        autoNextToggle: $("autoNextToggle"),
+        autoNextState: $("autoNextState"),
+        hudCalBtn: $("hudCalBtn"),
+        homeBtn: $("homeBtn"),
+        clueHud: $("clueHud"),
+        clueList: $("clueList"),
+        clueDots: [$("dot0"), $("dot1"), $("dot2")],
+        clueCountText: $("clueCountText"),
+        nextClueBtn: $("nextClueBtn"),
+        optionsGrid: $("optionsGrid"),
+        revealHud: $("revealHud"),
+        feedbackBanner: $("feedbackBanner"),
+        feedbackText: $("feedbackText"),
+        pointsChip: $("pointsChip"),
+        quickInfoOverlay: $("quickInfoOverlay"),
+        qiAnimalName: $("qiAnimalName"),
+        qiGrid: $("qiGrid"),
+        qiSpeakBtn: $("qiSpeakBtn"),
+        qiSpeakLabel: $("qiSpeakLabel"),
+        qiHideBtn: $("qiHideBtn"),
+        qiShowBtn: $("qiShowBtn"),
+        qiFact: $("qiFact"),
+        factAudio: $("factAudio"),
+        revealActions: $("revealActions"),
+        replayBtn: $("replayBtn"),
+        nextAnimalBtn: $("nextAnimalBtn"),
+        nextAnimalLabel: $("nextAnimalLabel"),
+        videoProgressTrack: $("videoProgressTrack"),
+        videoProgressFill: $("videoProgressFill"),
+        sumScore: $("sumScore"),
+        sumAccuracy: $("sumAccuracy"),
+        drillAgainBtn: $("drillAgainBtn"),
+        calModal: $("calibrationModal"),
+        calPreviewToggle: $("calPreviewToggle"),
+        calCloseBtn: $("calCloseBtn"),
+        calStage: $("calStage"),
+        calVideo: $("calVideo"),
+        calFallbackCanvas: $("calFallbackCanvas"),
+        calCurtain: $("calCurtain"),
+        calHoles: [$("calHole0"), $("calHole1"), $("calHole2")],
+        calBoxes: [$("calBox0"), $("calBox1"), $("calBox2")],
+        calPreviewHud: $("calPreviewHud"),
+        calStageHint: $("calStageHint"),
+        calAnimalSelect: $("calAnimalSelect"),
+        calClueText: $("calClueText"),
+        calCluesPos: $("calCluesPos"),
+        rangeTop: $("rangeTop"),
+        rangeRight: $("rangeRight"),
+        rangeBottom: $("rangeBottom"),
+        rangeLeft: $("rangeLeft"),
+        numTop: $("numTop"),
+        numRight: $("numRight"),
+        numBottom: $("numBottom"),
+        numLeft: $("numLeft"),
+        calCopyBtn: $("calCopyBtn"),
+        calResetBtn: $("calResetBtn"),
+        exportModal: $("exportModal"),
+        exportTextarea: $("exportTextarea"),
+        exportSelectCopyBtn: $("exportSelectCopyBtn"),
+        exportCloseBtn: $("exportCloseBtn"),
+        trBubble: $("trBubble"),
+        trBubbleText: $("trBubbleText"),
+        trExpandBtn: $("trExpandBtn"),
+        trTimerFill: $("trTimerFill"),
+        toast: $("toast")
+      };
+
+      let toastTimer = null;
+      function showToast(msg) {
+        dom.toast.textContent = msg;
+        dom.toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => dom.toast.classList.remove("show"), 2400);
+      }
+
+      /* ================= UTIL ================= */
+      function shuffleCopy(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      function currentAnimal() {
+        return ANIMALS[state.deck[state.deckIndex]] || ANIMALS[0];
+      }
+
+      function clamp(val, min, max) {
+        return Math.max(min, Math.min(max, val));
+      }
+
+      function round1(val) {
+        return Math.round(val * 10) / 10;
+      }
+
+      function cropToRect(crop) {
+        const left = clamp(Number(crop.left) || 0, 0, 95);
+        const top = clamp(Number(crop.top) || 0, 0, 95);
+        const right = clamp(Number(crop.right) || 0, 0, 95);
+        const bottom = clamp(Number(crop.bottom) || 0, 0, 95);
+        const width = Math.max(5, 100 - left - right);
+        const height = Math.max(5, 100 - top - bottom);
+        return { x: left, y: top, width, height };
+      }
+
+      /* ================= FALLBACK CANVAS ================= */
+      function drawFallbackCanvas(canvas, animal) {
+        const ctx = canvas.getContext("2d");
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = "#0F1E19";
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.strokeStyle = "rgba(242, 184, 59, 0.14)";
+        ctx.lineWidth = 1;
+        for (let gx = 0; gx <= w; gx += 64) {
+          ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+        }
+        for (let gy = 0; gy <= h; gy += 64) {
+          ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+        }
+
+        const badgeText = "Missing: " + (animal ? animal.video : "./videos/unknown.mp4");
+        ctx.font = "bold 28px system-ui, sans-serif";
+        ctx.fillStyle = "#FCA5A5";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(badgeText, w / 2, h / 2);
+      }
+
+      /* ================= PORTRAIT CHECK ================= */
+      function checkOrientation() {
+        document.body.classList.toggle("is-portrait", window.innerHeight > window.innerWidth);
+      }
+      window.addEventListener("resize", checkOrientation);
+      window.addEventListener("orientationchange", checkOrientation);
+      checkOrientation();
+
+      dom.rotateLandscapeBtn.addEventListener("click", async () => {
+        dom.portraitStatus.textContent = "";
+        try {
+          if (document.documentElement.requestFullscreen) {
+            await document.documentElement.requestFullscreen();
+          }
+          if (screen.orientation && screen.orientation.lock) {
+            await screen.orientation.lock("landscape");
+          } else {
+            dom.portraitStatus.textContent = "Please turn your device sideways manually.";
+          }
+        } catch (err) {
+          dom.portraitStatus.textContent = "Please turn your device sideways manually.";
+        }
+      });
+
+      /* ================= FULLSCREEN TOGGLE (IWB SUPPORT) ================= */
+      function getFullscreenElement() {
+        return document.fullscreenElement || document.webkitFullscreenElement || null;
+      }
+
+      function syncFullscreenUI() {
+        const active = !!getFullscreenElement();
+        document.querySelectorAll(".fs-icon-enter").forEach((el) => el.classList.toggle("hidden", active));
+        document.querySelectorAll(".fs-icon-exit").forEach((el) => el.classList.toggle("hidden", !active));
+        if (dom.menuFsState) dom.menuFsState.textContent = active ? "ON" : "OFF";
+        if (dom.menuFsBtn) dom.menuFsBtn.classList.toggle("active", active);
+      }
+
+      function toggleFullscreen() {
+        try {
+          if (getFullscreenElement()) {
+            const exit = document.exitFullscreen || document.webkitExitFullscreen;
+            if (exit) {
+              const p = exit.call(document);
+              if (p && typeof p.catch === "function") p.catch(() => {});
+            }
+          } else {
+            const el = document.documentElement;
+            const req = el.requestFullscreen || el.webkitRequestFullscreen;
+            if (req) {
+              const p = req.call(el);
+              if (p && typeof p.catch === "function") p.catch(() => {});
+            }
+          }
+        } catch (err) {
+          // Safe ignore in restricted contexts
+        }
+      }
+
+      document.addEventListener("fullscreenchange", syncFullscreenUI);
+      document.addEventListener("webkitfullscreenchange", syncFullscreenUI);
+      syncFullscreenUI();
+
+      /* ================= TAP-TO-TRANSLATE (EN -> TR, 4S AUTO-FADE) ================= */
+      let trFadeTimer = null;
+      let trCleanupTimer = null;
+      let trActiveEl = null;
+      let trActiveClauseEl = null;
+
+      function normalizeLookupWord(raw) {
+        return String(raw || "")
+          .toLowerCase()
+          .replace(/^[^a-zçğıöşü]+|[^a-zçğıöşü-]+$/gi, "");
+      }
+
+      function clearTranslation() {
+        if (trFadeTimer) { clearTimeout(trFadeTimer); trFadeTimer = null; }
+        if (trCleanupTimer) { clearTimeout(trCleanupTimer); trCleanupTimer = null; }
+        if (trActiveEl) {
+          trActiveEl.classList.remove("tr-highlight");
+          trActiveEl = null;
+        }
+        trActiveClauseEl = null;
+        dom.trBubble.classList.remove("open", "fading", "is-above");
+        dom.trTimerFill.classList.remove("running");
+        dom.trExpandBtn.classList.add("hidden");
+      }
+
+      function positionTrBubble(targetEl) {
+        const stageRect = dom.videoStage.getBoundingClientRect();
+        const rects = targetEl.getClientRects();
+        const anchorRect = rects.length > 0 ? targetEl.getBoundingClientRect() : stageRect;
+
+        const bubbleRect = dom.trBubble.getBoundingClientRect();
+        const bw = bubbleRect.width || 220;
+        const bh = bubbleRect.height || 64;
+
+        const targetCenterX = (anchorRect.left - stageRect.left) + anchorRect.width / 2;
+        const targetBottom = anchorRect.bottom - stageRect.top;
+        const targetTop = anchorRect.top - stageRect.top;
+
+        let left = targetCenterX - bw / 2;
+        left = clamp(left, 14, Math.max(14, stageRect.width - bw - 14));
+
+        let top = targetBottom + 12;
+        let isAbove = false;
+        if (top + bh > stageRect.height - 12 && targetTop - bh - 12 > 12) {
+          top = targetTop - bh - 12;
+          isAbove = true;
+        }
+
+        const arrowX = clamp(targetCenterX - left, 22, bw - 22);
+        dom.trBubble.style.left = Math.round(left) + "px";
+        dom.trBubble.style.top = Math.round(top) + "px";
+        dom.trBubble.style.setProperty("--arrow-x", Math.round(arrowX) + "px");
+        dom.trBubble.classList.toggle("is-above", isAbove);
+      }
+
+      function showTranslationFor(targetEl, trText, enclosingClauseEl) {
+        if (!trText) return;
+        if (trFadeTimer) { clearTimeout(trFadeTimer); trFadeTimer = null; }
+        if (trCleanupTimer) { clearTimeout(trCleanupTimer); trCleanupTimer = null; }
+        if (trActiveEl) trActiveEl.classList.remove("tr-highlight");
+
+        trActiveEl = targetEl;
+        trActiveClauseEl = enclosingClauseEl || null;
+        targetEl.classList.add("tr-highlight");
+
+        dom.trBubbleText.textContent = trText;
+        const canExpand = !!(enclosingClauseEl && enclosingClauseEl !== targetEl && enclosingClauseEl.dataset.tr);
+        dom.trExpandBtn.classList.toggle("hidden", !canExpand);
+
+        // Restart 4-second countdown bar animation cleanly
+        dom.trBubble.classList.remove("fading");
+        dom.trTimerFill.classList.remove("running");
+        void dom.trBubble.offsetWidth;
+        dom.trBubble.classList.add("open");
+        positionTrBubble(targetEl);
+        dom.trTimerFill.classList.add("running");
+
+        trFadeTimer = setTimeout(() => {
+          dom.trBubble.classList.add("fading");
+          if (trActiveEl) {
+            trActiveEl.classList.remove("tr-highlight");
+            trActiveEl = null;
+          }
+          trCleanupTimer = setTimeout(() => {
+            dom.trBubble.classList.remove("open", "fading");
+            dom.trTimerFill.classList.remove("running");
+            trActiveClauseEl = null;
+          }, 360);
+        }, 4000);
+      }
+
+      function buildWordTokens(parentEl, text, wordMap, enclosingClauseEl) {
+        const parts = String(text || "").split(/(\s+)/);
+        parts.forEach((part) => {
+          if (!part) return;
+          if (/^\s+$/.test(part)) {
+            parentEl.appendChild(document.createTextNode(part));
+            return;
+          }
+          const match = part.match(/^([^a-zA-ZçğıöşüÇĞİÖŞÜ]*)([a-zA-ZçğıöşüÇĞİÖŞÜ-]+)(.*)$/);
+          if (!match) {
+            parentEl.appendChild(document.createTextNode(part));
+            return;
+          }
+          const lead = match[1];
+          const core = match[2];
+          const trail = match[3];
+          if (lead) parentEl.appendChild(document.createTextNode(lead));
+
+          const key = normalizeLookupWord(core);
+          const wTr = (wordMap && wordMap[key]) || WORD_GLOSSARY[key] || "";
+          const span = document.createElement("span");
+          span.className = "tr-word";
+          span.textContent = core;
+          if (wTr) span.dataset.wordTr = wTr;
+
+          span.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            const clauseEl = enclosingClauseEl || span.closest(".tr-clause");
+            // Second tap on same highlighted word OR connector word with no standalone meaning -> expand to clause
+            if (span.dataset.wordTr && trActiveEl !== span) {
+              showTranslationFor(span, span.dataset.wordTr, clauseEl);
+            } else if (clauseEl && clauseEl.dataset.tr) {
+              showTranslationFor(clauseEl, clauseEl.dataset.tr, null);
+            } else if (span.dataset.wordTr) {
+              showTranslationFor(span, span.dataset.wordTr, null);
+            }
+          });
+
+          parentEl.appendChild(span);
+          if (trail) parentEl.appendChild(document.createTextNode(trail));
+        });
+      }
+
+      function renderTranslatableText(container, text, clauses) {
+        container.innerHTML = "";
+        const normText = String(text || "").replace(/\s+/g, " ").trim();
+        const joinedClauses = Array.isArray(clauses)
+          ? clauses.map((c) => c.en).join(" ").replace(/\s+/g, " ").trim()
+          : "";
+
+        if (Array.isArray(clauses) && clauses.length > 0 && joinedClauses === normText) {
+          clauses.forEach((cl, idx) => {
+            if (idx > 0) container.appendChild(document.createTextNode(" "));
+            const clSpan = document.createElement("span");
+            clSpan.className = "tr-clause";
+            if (cl.tr) clSpan.dataset.tr = cl.tr;
+            buildWordTokens(clSpan, cl.en, cl.words, clSpan);
+            container.appendChild(clSpan);
+          });
+        } else {
+          // Fallback for teacher-edited clue text in Calibration Mode
+          buildWordTokens(container, normText, null, null);
+        }
+      }
+
+      function renderSinglePhrase(el, text, trText) {
+        el.innerHTML = "";
+        const clSpan = document.createElement("span");
+        clSpan.className = "tr-clause";
+        if (trText) clSpan.dataset.tr = trText;
+        if (/\s/.test(String(text || ""))) {
+          buildWordTokens(clSpan, text, null, clSpan);
+        } else {
+          const wSpan = document.createElement("span");
+          wSpan.className = "tr-word";
+          wSpan.textContent = text;
+          if (trText) wSpan.dataset.wordTr = trText;
+          wSpan.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            if (trText) showTranslationFor(wSpan, trText, null);
+          });
+          clSpan.appendChild(wSpan);
+        }
+        el.appendChild(clSpan);
+      }
+
+      dom.trExpandBtn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        if (trActiveClauseEl && trActiveClauseEl.dataset.tr) {
+          showTranslationFor(trActiveClauseEl, trActiveClauseEl.dataset.tr, null);
+        }
+      });
+
+      document.addEventListener("click", (ev) => {
+        if (dom.trBubble.classList.contains("open") && !dom.trBubble.contains(ev.target)) {
+          clearTranslation();
+        }
+      });
+
+      /* ================= TEACHER MENU ================= */
+      function setMenuOpen(open) {
+        state.menuOpen = open;
+        dom.teacherMenu.classList.toggle("hidden", !open);
+        dom.menuToggleBtn.classList.toggle("open", open);
+        dom.menuToggleBtn.setAttribute("aria-expanded", String(open));
+      }
+
+      dom.menuToggleBtn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        setMenuOpen(!state.menuOpen);
+      });
+
+      document.addEventListener("click", (ev) => {
+        if (state.menuOpen && !dom.teacherMenuWrap.contains(ev.target)) {
+          setMenuOpen(false);
+        }
+      });
+
+      /* ================= VIDEO FRAME-0 HANDLING ================= */
+      function forceFrame0(videoEl) {
+        try {
+          videoEl.pause();
+          videoEl.currentTime = 0.001;
+        } catch (err) {
+          // Ignore if seek not ready
+        }
+      }
+
+      function loadQuizVideo(animal) {
+        state.videoFailed = false;
+        dom.fallbackCanvas.classList.add("hidden");
+        dom.animalVideo.classList.remove("hidden");
+        dom.animalVideo.loop = false;
+        dom.animalVideo.muted = true;
+        if (dom.animalVideo.getAttribute("src") !== animal.video) {
+          dom.animalVideo.setAttribute("src", animal.video);
+          dom.animalVideo.load();
+        } else {
+          forceFrame0(dom.animalVideo);
+        }
+      }
+
+      dom.animalVideo.addEventListener("loadedmetadata", () => {
+        if (state.phase === "clue") forceFrame0(dom.animalVideo);
+      });
+      dom.animalVideo.addEventListener("loadeddata", () => {
+        if (state.phase === "clue") forceFrame0(dom.animalVideo);
+      });
+      dom.animalVideo.addEventListener("error", () => {
+        state.videoFailed = true;
+        dom.animalVideo.classList.add("hidden");
+        dom.fallbackCanvas.classList.remove("hidden");
+        drawFallbackCanvas(dom.fallbackCanvas, currentAnimal());
+      });
+      dom.animalVideo.addEventListener("timeupdate", () => {
+        if (state.phase !== "reveal") return;
+        const dur = dom.animalVideo.duration || 0;
+        if (dur > 0) {
+          dom.videoProgressFill.style.width = clamp((dom.animalVideo.currentTime / dur) * 100, 0, 100).toFixed(1) + "%";
+        }
+      });
+      dom.animalVideo.addEventListener("ended", () => {
+        if (state.phase !== "reveal") return;
+        dom.videoProgressFill.style.width = "100%";
+        if (state.autoNext) {
+          setTimeout(() => {
+            if (state.phase === "reveal" && state.autoNext && state.screen === "quiz") {
+              advanceAnimal();
+            }
+          }, 450);
+        }
+      });
+
+      /* ================= RENDERING ================= */
+      function updateMenuStats() {
+        const total = ANIMALS.length;
+        dom.roundCounter.textContent = total === 1
+          ? "Drill #" + state.drillCount
+          : "Animal " + (state.deckIndex + 1) + " / " + total;
+        dom.scorePill.textContent = "Score: " + state.score;
+        dom.autoNextState.textContent = state.autoNext ? "ON" : "OFF";
+        dom.autoNextToggle.classList.toggle("active", state.autoNext);
+      }
+
+      function syncMaskCutouts(animal, openUpToIdx) {
+        for (let i = 0; i < 3; i++) {
+          const rect = cropToRect(animal.clues[i].crop);
+          const hole = dom.maskHoles[i];
+          const frame = dom.cutoutFrames[i];
+          const badge = dom.cutoutBadges[i];
+
+          hole.setAttribute("x", rect.x);
+          hole.setAttribute("y", rect.y);
+          hole.setAttribute("width", rect.width);
+          hole.setAttribute("height", rect.height);
+
+          frame.setAttribute("x", rect.x);
+          frame.setAttribute("y", rect.y);
+          frame.setAttribute("width", rect.width);
+          frame.setAttribute("height", rect.height);
+
+          badge.style.left = Math.max(1.2, rect.x) + "%";
+          badge.style.top = Math.max(1.8, rect.y) + "%";
+
+          const isOpen = i <= openUpToIdx;
+          const isActive = i === openUpToIdx;
+          hole.classList.toggle("is-open", isOpen);
+          frame.classList.toggle("is-open", isOpen);
+          frame.classList.toggle("is-active", isActive && state.phase === "clue");
+          badge.classList.toggle("is-open", isOpen);
+          badge.classList.toggle("is-old", isOpen && !isActive);
+        }
+      }
+
+      function renderClueHud(animal) {
+        const pos = animal.cluesPos || "top-left";
+        dom.clueHud.className = "clue-hud pos-" + pos;
+        dom.stageQuestion.classList.toggle("pos-left", pos === "top-right");
+        if (state.phase === "reveal") {
+          dom.clueHud.classList.add("hidden-reveal");
+        }
+
+        while (dom.clueList.children.length > state.clueIndex + 1) {
+          dom.clueList.removeChild(dom.clueList.lastChild);
+        }
+        for (let i = 0; i <= state.clueIndex; i++) {
+          let row = dom.clueList.children[i];
+          if (!row) {
+            row = document.createElement("div");
+            row.className = "clue-item";
+            row.innerHTML = '<span class="clue-tag"></span><span class="clue-text"></span>';
+            dom.clueList.appendChild(row);
+          }
+          row.classList.toggle("is-latest", i === state.clueIndex);
+          row.querySelector(".clue-tag").textContent = "Clue " + (i + 1) + ":";
+          renderTranslatableText(
+            row.querySelector(".clue-text"),
+            animal.clues[i].text,
+            animal.clues[i].clauses
+          );
+        }
+
+        for (let i = 0; i < 3; i++) {
+          dom.clueDots[i].classList.toggle("active", i <= state.clueIndex);
+        }
+        dom.clueCountText.textContent = "Clue " + (state.clueIndex + 1) + " / 3";
+
+        if (state.clueIndex >= 2) {
+          dom.nextClueBtn.disabled = true;
+          dom.nextClueBtn.textContent = "All 3 Clues Shown";
+        } else {
+          dom.nextClueBtn.disabled = false;
+          dom.nextClueBtn.innerHTML =
+            'Next Clue <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>';
+        }
+      }
+
+      function renderOptions() {
+        dom.optionsGrid.innerHTML = "";
+        state.currentOptions.forEach((opt) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "option-btn";
+          btn.textContent = opt;
+          btn.addEventListener("click", () => handleGuess(opt));
+          dom.optionsGrid.appendChild(btn);
+        });
+      }
+
+      function renderQuickInfo(animal) {
+        const qi = animal.quickInfo || {};
+        renderSinglePhrase(dom.qiAnimalName, animal.name, animal.nameTr || WORD_GLOSSARY[animal.name.toLowerCase()]);
+        const items = [
+          ["Group", "Grup / Tür", qi.class, qi.classTr],
+          ["Lives in", "Yaşadığı yer", qi.habitat, qi.habitatTr],
+          ["Eats", "Beslenme", qi.diet, qi.dietTr],
+          ["Blood", "Kan", qi.blood, qi.bloodTr]
+        ];
+        dom.qiGrid.innerHTML = "";
+        items.forEach(([k, kTr, v, vTr]) => {
+          if (!v) return;
+          const cell = document.createElement("div");
+          cell.className = "qi-cell";
+          const kEl = document.createElement("div");
+          kEl.className = "qi-k";
+          renderSinglePhrase(kEl, k, kTr);
+          const vEl = document.createElement("div");
+          vEl.className = "qi-v";
+          renderSinglePhrase(vEl, v, vTr || WORD_GLOSSARY[v.toLowerCase()]);
+          cell.appendChild(kEl);
+          cell.appendChild(vEl);
+          dom.qiGrid.appendChild(cell);
+        });
+        renderTranslatableText(dom.qiFact, qi.fact || "", qi.factClauses);
+        syncInfoVisibility();
+      }
+
+      let dockTimer = null;
+      let backdropRaf = null;
+      let lastBackdropDraw = 0;
+
+      function drawBackdropFrame() {
+        const ctx = dom.backdropCanvas.getContext("2d");
+        const src = state.videoFailed ? dom.fallbackCanvas : dom.animalVideo;
+        try {
+          if (src && (state.videoFailed || src.readyState >= 2)) {
+            ctx.drawImage(src, 0, 0, dom.backdropCanvas.width, dom.backdropCanvas.height);
+          }
+        } catch (err) {
+          // Safe ignore on transient decode state
+        }
+      }
+
+      function backdropTick(now) {
+        if (!state.videoDocked || state.phase !== "reveal" || state.screen !== "quiz") {
+          backdropRaf = null;
+          return;
+        }
+        if (now - lastBackdropDraw >= 55) {
+          lastBackdropDraw = now;
+          drawBackdropFrame();
+        }
+        backdropRaf = requestAnimationFrame(backdropTick);
+      }
+
+      function startBackdropLoop() {
+        drawBackdropFrame();
+        lastBackdropDraw = performance.now();
+        if (!backdropRaf) {
+          backdropRaf = requestAnimationFrame(backdropTick);
+        }
+      }
+
+      function stopBackdropLoop() {
+        if (backdropRaf) {
+          cancelAnimationFrame(backdropRaf);
+          backdropRaf = null;
+        }
+      }
+
+      function clearRevealTimers() {
+        if (dockTimer) {
+          clearTimeout(dockTimer);
+          dockTimer = null;
+        }
+        stopBackdropLoop();
+      }
+
+      function setRevealDocked(docked, instant) {
+        state.videoDocked = docked;
+        if (instant) {
+          dom.videoFrame.style.transition = "none";
+        }
+        dom.videoFrame.classList.toggle("is-docked", docked);
+        dom.backdropLayer.classList.toggle("active", docked);
+        dom.quickInfoOverlay.classList.toggle("is-visible", docked);
+        if (instant) {
+          void dom.videoFrame.offsetWidth;
+          dom.videoFrame.style.transition = "";
+        }
+        if (docked) {
+          startBackdropLoop();
+        } else {
+          stopBackdropLoop();
+        }
+      }
+
+      function syncInfoVisibility() {
+        const showCard = state.phase === "reveal" && state.videoDocked && !state.infoHidden;
+        dom.quickInfoOverlay.classList.toggle("is-visible", showCard);
+        dom.qiShowBtn.classList.toggle("hidden", !(state.phase === "reveal" && state.infoHidden));
+      }
+
+      function updateNextLabel() {
+        if (ANIMALS.length === 1) {
+          dom.nextAnimalLabel.textContent = "Play Again";
+        } else if (state.deckIndex >= ANIMALS.length - 1) {
+          dom.nextAnimalLabel.textContent = "See Results";
+        } else {
+          dom.nextAnimalLabel.textContent = "Next Animal";
+        }
+      }
+
+      /* ================= GAMEPLAY FLOW ================= */
+      function startQuiz() {
+        state.deck = shuffleCopy(ANIMALS.map((_, i) => i));
+        state.deckIndex = 0;
+        state.drillCount = 0;
+        state.score = 0;
+        state.correctCount = 0;
+        state.screen = "quiz";
+
+        setMenuOpen(false);
+        dom.startScreen.classList.add("hidden");
+        dom.summaryScreen.classList.add("hidden");
+        dom.quizScreen.classList.remove("hidden");
+
+        loadRound();
+      }
+
+      /* ================= FACT AUDIO NARRATION ================= */
+      function setSpeakingUI(active) {
+        dom.qiSpeakBtn.classList.toggle("speaking", active);
+        dom.qiFact.classList.toggle("is-speaking", active);
+        dom.qiSpeakLabel.textContent = active ? "Playing..." : "Listen";
+      }
+
+      function stopFactAudio() {
+        try {
+          dom.factAudio.pause();
+          dom.factAudio.currentTime = 0;
+        } catch (err) {
+          // Safe ignore
+        }
+        setSpeakingUI(false);
+      }
+
+      function loadFactAudio(animal) {
+        stopFactAudio();
+        state.factAudioPlayed = false;
+        if (animal && animal.audio) {
+          state.audioAvailable = true;
+          dom.qiSpeakBtn.classList.remove("hidden");
+          if (dom.factAudio.getAttribute("src") !== animal.audio) {
+            dom.factAudio.setAttribute("src", animal.audio);
+            dom.factAudio.load();
+          }
+        } else {
+          state.audioAvailable = false;
+          dom.qiSpeakBtn.classList.add("hidden");
+          dom.factAudio.removeAttribute("src");
+        }
+      }
+
+      function playFactAudio() {
+        if (!state.audioAvailable || !dom.factAudio.getAttribute("src")) return;
+        try {
+          dom.factAudio.currentTime = 0;
+          setSpeakingUI(true);
+          const p = dom.factAudio.play();
+          if (p && typeof p.catch === "function") {
+            p.catch(() => {
+              setSpeakingUI(false);
+            });
+          }
+        } catch (err) {
+          setSpeakingUI(false);
+        }
+      }
+
+      dom.factAudio.addEventListener("ended", () => setSpeakingUI(false));
+      dom.factAudio.addEventListener("pause", () => setSpeakingUI(false));
+      dom.factAudio.addEventListener("error", () => {
+        state.audioAvailable = false;
+        dom.qiSpeakBtn.classList.add("hidden");
+        setSpeakingUI(false);
+      });
+
+      function loadRound() {
+        clearRevealTimers();
+        clearTranslation();
+        const animal = currentAnimal();
+        state.drillCount += 1;
+        state.phase = "clue";
+        state.clueIndex = 0;
+        state.selectedOption = null;
+        state.isCorrect = false;
+        state.infoHidden = false;
+        state.currentOptions = shuffleCopy(animal.options);
+
+        setMenuOpen(false);
+        setRevealDocked(false, true);
+        dom.clueList.innerHTML = "";
+        dom.maskOverlay.classList.remove("revealed");
+        dom.cutoutBadgesWrap.classList.remove("revealed");
+        renderSinglePhrase(dom.stageQuestion, "WHAT ANIMAL IS IT?", "Bu hangi hayvan?");
+        dom.stageQuestion.classList.toggle("pos-left", (animal.cluesPos || "top-left") === "top-right");
+        dom.stageQuestion.classList.remove("is-hidden");
+        dom.revealHud.classList.remove("open");
+        dom.revealActions.classList.add("hidden");
+        dom.optionsGrid.classList.remove("hidden");
+        dom.videoProgressTrack.classList.remove("open");
+        dom.videoProgressFill.style.width = "0%";
+        syncInfoVisibility();
+
+        loadQuizVideo(animal);
+        loadFactAudio(animal);
+        updateMenuStats();
+        renderClueHud(animal);
+        renderOptions();
+
+        syncMaskCutouts(animal, -1);
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => syncMaskCutouts(animal, 0));
+        });
+      }
+
+      function revealNextClue() {
+        if (state.phase !== "clue" || state.clueIndex >= 2) return;
+        clearTranslation();
+        const animal = currentAnimal();
+        state.clueIndex += 1;
+        syncMaskCutouts(animal, state.clueIndex);
+        renderClueHud(animal);
+      }
+
+      function handleGuess(option) {
+        if (state.phase !== "clue") return;
+        clearRevealTimers();
+        clearTranslation();
+        const animal = currentAnimal();
+        state.phase = "reveal";
+        state.selectedOption = option;
+        state.isCorrect = option.toLowerCase() === animal.name.toLowerCase();
+        state.infoHidden = false;
+        state.videoDocked = false;
+
+        setMenuOpen(false);
+        const pts = Math.max(1, 3 - state.clueIndex);
+        const animalTr = animal.nameTr || animal.name;
+        if (state.isCorrect) {
+          state.score += pts;
+          state.correctCount += 1;
+          dom.feedbackBanner.className = "feedback-banner correct";
+          renderSinglePhrase(dom.feedbackText, "You are correct!", "Doğru bildin!");
+          dom.pointsChip.textContent = "+" + pts + (pts === 1 ? " pt" : " pts");
+          dom.pointsChip.classList.remove("hidden");
+        } else {
+          dom.feedbackBanner.className = "feedback-banner incorrect";
+          renderTranslatableText(
+            dom.feedbackText,
+            "You are incorrect... The animal is: " + animal.name,
+            [
+              { en: "You are incorrect...", tr: "Yanlış cevap..." },
+              { en: "The animal is: " + animal.name, tr: "Doğru hayvan: " + animalTr }
+            ]
+          );
+          dom.pointsChip.classList.add("hidden");
+        }
+
+        updateMenuStats();
+        syncMaskCutouts(animal, 2);
+        dom.stageQuestion.classList.add("is-hidden");
+        dom.clueHud.classList.add("hidden-reveal");
+        dom.maskOverlay.classList.add("revealed");
+        dom.cutoutBadgesWrap.classList.add("revealed");
+
+        renderQuickInfo(animal);
+        updateNextLabel();
+        dom.optionsGrid.classList.add("hidden");
+        dom.revealActions.classList.remove("hidden");
+        dom.revealHud.classList.add("open");
+        dom.videoProgressTrack.classList.add("open");
+
+        if (!state.videoFailed) {
+          try {
+            dom.animalVideo.currentTime = 0;
+            dom.animalVideo.loop = !state.autoNext;
+            const p = dom.animalVideo.play();
+            if (p && typeof p.catch === "function") p.catch(() => {});
+          } catch (err) {
+            // Safe ignore
+          }
+        }
+
+        // Beat 2: after 1.75s of seamless full-bleed playback, dock video below Quick Info
+        dockTimer = setTimeout(() => {
+          dockTimer = null;
+          if (state.phase === "reveal" && state.screen === "quiz" && !state.infoHidden && !state.calOpen) {
+            setRevealDocked(true, false);
+            if (!state.factAudioPlayed) {
+              state.factAudioPlayed = true;
+              playFactAudio();
+            }
+          }
+        }, 1750);
+      }
+
+      function replayVideo() {
+        if (state.phase !== "reveal" || state.videoFailed) return;
+        try {
+          dom.animalVideo.currentTime = 0;
+          dom.animalVideo.loop = !state.autoNext;
+          dom.videoProgressFill.style.width = "0%";
+          const p = dom.animalVideo.play();
+          if (p && typeof p.catch === "function") p.catch(() => {});
+        } catch (err) {
+          // Safe ignore
+        }
+      }
+
+      function advanceAnimal() {
+        if (ANIMALS.length === 1) {
+          loadRound();
+          return;
+        }
+        if (state.deckIndex >= ANIMALS.length - 1) {
+          showSummary();
+        } else {
+          state.deckIndex += 1;
+          loadRound();
+        }
+      }
+
+      function showSummary() {
+        clearRevealTimers();
+        clearTranslation();
+        stopFactAudio();
+        state.screen = "summary";
+        dom.animalVideo.pause();
+        dom.quizScreen.classList.add("hidden");
+        dom.summaryScreen.classList.remove("hidden");
+        dom.sumScore.textContent = String(state.score);
+        const pct = ANIMALS.length > 0 ? Math.round((state.correctCount / ANIMALS.length) * 100) : 0;
+        dom.sumAccuracy.textContent = pct + "%";
+      }
+
+      function goHome() {
+        clearRevealTimers();
+        clearTranslation();
+        stopFactAudio();
+        setRevealDocked(false, true);
+        state.screen = "start";
+        setMenuOpen(false);
+        dom.animalVideo.pause();
+        dom.quizScreen.classList.add("hidden");
+        dom.summaryScreen.classList.add("hidden");
+        dom.startScreen.classList.remove("hidden");
+      }
+
+      /* ================= CALIBRATION MODE ================= */
+      function openCalibration() {
+        clearRevealTimers();
+        clearTranslation();
+        stopFactAudio();
+        setMenuOpen(false);
+        state.calOpen = true;
+        state.calPreview = false;
+        state.calAnimalIdx = state.screen === "quiz" ? (state.deck[state.deckIndex] || 0) : 0;
+        state.calClueIdx = 0;
+
+        dom.calAnimalSelect.innerHTML = "";
+        ANIMALS.forEach((a, i) => {
+          const opt = document.createElement("option");
+          opt.value = String(i);
+          opt.textContent = a.name + " (" + a.id + ")";
+          dom.calAnimalSelect.appendChild(opt);
+        });
+        dom.calAnimalSelect.value = String(state.calAnimalIdx);
+
+        dom.animalVideo.pause();
+        dom.calModal.classList.remove("hidden");
+        loadCalVideo(ANIMALS[state.calAnimalIdx]);
+        renderCalibration();
+      }
+
+      function closeCalibration() {
+        state.calOpen = false;
+        dom.calVideo.pause();
+        dom.calModal.classList.add("hidden");
+        if (state.screen === "quiz") {
+          const animal = currentAnimal();
+          renderClueHud(animal);
+          if (state.phase === "clue") {
+            syncMaskCutouts(animal, state.clueIndex);
+          } else {
+            renderQuickInfo(animal);
+          }
+        }
+      }
+
+      function toggleCalibration() {
+        if (state.calOpen) closeCalibration();
+        else openCalibration();
+      }
+
+      function loadCalVideo(animal) {
+        state.calVideoFailed = false;
+        dom.calFallbackCanvas.classList.add("hidden");
+        dom.calVideo.classList.remove("hidden");
+        if (dom.calVideo.getAttribute("src") !== animal.video) {
+          dom.calVideo.setAttribute("src", animal.video);
+          dom.calVideo.load();
+        } else {
+          forceFrame0(dom.calVideo);
+        }
+      }
+
+      dom.calVideo.addEventListener("loadedmetadata", () => forceFrame0(dom.calVideo));
+      dom.calVideo.addEventListener("loadeddata", () => forceFrame0(dom.calVideo));
+      dom.calVideo.addEventListener("error", () => {
+        state.calVideoFailed = true;
+        dom.calVideo.classList.add("hidden");
+        dom.calFallbackCanvas.classList.remove("hidden");
+        drawFallbackCanvas(dom.calFallbackCanvas, ANIMALS[state.calAnimalIdx]);
+      });
+
+      function renderCalibration() {
+        const animal = ANIMALS[state.calAnimalIdx];
+        const clue = animal.clues[state.calClueIdx];
+        const crop = clue.crop;
+
+        document.querySelectorAll(".cal-tab").forEach((tab) => {
+          tab.classList.toggle("active", Number(tab.dataset.clue) === state.calClueIdx);
+        });
+
+        dom.calClueText.value = clue.text;
+        dom.calCluesPos.value = animal.cluesPos || "top-left";
+        [
+          [dom.rangeTop, dom.numTop, crop.top],
+          [dom.rangeRight, dom.numRight, crop.right],
+          [dom.rangeBottom, dom.numBottom, crop.bottom],
+          [dom.rangeLeft, dom.numLeft, crop.left]
+        ].forEach(([r, n, v]) => {
+          r.value = String(v);
+          n.value = String(v);
+        });
+
+        dom.calPreviewToggle.textContent = "Preview Student View: " + (state.calPreview ? "ON" : "OFF");
+        dom.calPreviewToggle.classList.toggle("active", state.calPreview);
+        dom.calCurtain.setAttribute("fill-opacity", state.calPreview ? "1" : "0.66");
+        dom.calStageHint.textContent = state.calPreview
+          ? "Showing cumulative Student View for Clues 1–" + (state.calClueIdx + 1) + ". Toggle Preview OFF to edit boxes."
+          : "Click and drag anywhere on Frame 0 to set Clue " + (state.calClueIdx + 1) + "'s cutout rectangle (min size 5%).";
+
+        for (let i = 0; i < 3; i++) {
+          const rect = cropToRect(animal.clues[i].crop);
+          const hole = dom.calHoles[i];
+          const box = dom.calBoxes[i];
+          const showHole = !state.calPreview || i <= state.calClueIdx;
+
+          hole.setAttribute("x", rect.x);
+          hole.setAttribute("y", rect.y);
+          hole.setAttribute("width", showHole ? rect.width : 0);
+          hole.setAttribute("height", showHole ? rect.height : 0);
+
+          box.style.left = rect.x + "%";
+          box.style.top = rect.y + "%";
+          box.style.width = rect.width + "%";
+          box.style.height = rect.height + "%";
+          box.classList.toggle("active", i === state.calClueIdx && !state.calPreview);
+          box.classList.toggle("hidden", state.calPreview);
+        }
+
+        if (state.calPreview) {
+          dom.calPreviewHud.className = "cal-preview-clue-hud pos-" + (animal.cluesPos || "top-left");
+          dom.calPreviewHud.innerHTML = "";
+          for (let i = 0; i <= state.calClueIdx; i++) {
+            const line = document.createElement("div");
+            line.innerHTML = '<span style="color:#F2B83B;">Clue ' + (i + 1) + ":</span> ";
+            line.appendChild(document.createTextNode(animal.clues[i].text));
+            dom.calPreviewHud.appendChild(line);
+          }
+        } else {
+          dom.calPreviewHud.classList.add("hidden");
+        }
+      }
+
+      let dragging = false;
+      let dragStartX = 0;
+      let dragStartY = 0;
+
+      function getStagePct(ev) {
+        const bounds = dom.calStage.getBoundingClientRect();
+        return {
+          x: clamp(((ev.clientX - bounds.left) / bounds.width) * 100, 0, 100),
+          y: clamp(((ev.clientY - bounds.top) / bounds.height) * 100, 0, 100)
+        };
+      }
+
+      dom.calStage.addEventListener("pointerdown", (ev) => {
+        if (state.calPreview) return;
+        dragging = true;
+        dom.calStage.setPointerCapture(ev.pointerId);
+        const pt = getStagePct(ev);
+        dragStartX = pt.x;
+        dragStartY = pt.y;
+      });
+
+      dom.calStage.addEventListener("pointermove", (ev) => {
+        if (!dragging || state.calPreview) return;
+        const pt = getStagePct(ev);
+        let x1 = Math.min(dragStartX, pt.x);
+        let x2 = Math.max(dragStartX, pt.x);
+        let y1 = Math.min(dragStartY, pt.y);
+        let y2 = Math.max(dragStartY, pt.y);
+
+        if (x2 - x1 < 5) {
+          x2 = Math.min(100, x1 + 5);
+          if (x2 - x1 < 5) x1 = Math.max(0, x2 - 5);
+        }
+        if (y2 - y1 < 5) {
+          y2 = Math.min(100, y1 + 5);
+          if (y2 - y1 < 5) y1 = Math.max(0, y2 - 5);
+        }
+
+        const crop = ANIMALS[state.calAnimalIdx].clues[state.calClueIdx].crop;
+        crop.left = round1(x1);
+        crop.top = round1(y1);
+        crop.right = round1(100 - x2);
+        crop.bottom = round1(100 - y2);
+        saveAnimalsDraft();
+        renderCalibration();
+      });
+
+      dom.calStage.addEventListener("pointerup", () => { dragging = false; });
+      dom.calStage.addEventListener("pointercancel", () => { dragging = false; });
+
+      function bindEdgeControl(edge, rangeEl, numEl) {
+        const updateEdge = (rawVal) => {
+          const val = clamp(round1(Number(rawVal) || 0), 0, 95);
+          const crop = ANIMALS[state.calAnimalIdx].clues[state.calClueIdx].crop;
+          crop[edge] = val;
+          if (edge === "left" && 100 - crop.left - crop.right < 5) crop.right = round1(clamp(95 - crop.left, 0, 95));
+          if (edge === "right" && 100 - crop.left - crop.right < 5) crop.left = round1(clamp(95 - crop.right, 0, 95));
+          if (edge === "top" && 100 - crop.top - crop.bottom < 5) crop.bottom = round1(clamp(95 - crop.top, 0, 95));
+          if (edge === "bottom" && 100 - crop.top - crop.bottom < 5) crop.top = round1(clamp(95 - crop.bottom, 0, 95));
+          saveAnimalsDraft();
+          renderCalibration();
+        };
+        rangeEl.addEventListener("input", () => updateEdge(rangeEl.value));
+        numEl.addEventListener("input", () => updateEdge(numEl.value));
+      }
+
+      bindEdgeControl("top", dom.rangeTop, dom.numTop);
+      bindEdgeControl("right", dom.rangeRight, dom.numRight);
+      bindEdgeControl("bottom", dom.rangeBottom, dom.numBottom);
+      bindEdgeControl("left", dom.rangeLeft, dom.numLeft);
+
+      dom.calAnimalSelect.addEventListener("change", () => {
+        state.calAnimalIdx = Number(dom.calAnimalSelect.value) || 0;
+        loadCalVideo(ANIMALS[state.calAnimalIdx]);
+        renderCalibration();
+      });
+
+      document.querySelectorAll(".cal-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          state.calClueIdx = Number(tab.dataset.clue) || 0;
+          renderCalibration();
+        });
+      });
+
+      dom.calClueText.addEventListener("input", () => {
+        ANIMALS[state.calAnimalIdx].clues[state.calClueIdx].text = dom.calClueText.value;
+        saveAnimalsDraft();
+        if (state.calPreview) renderCalibration();
+      });
+
+      dom.calCluesPos.addEventListener("change", () => {
+        ANIMALS[state.calAnimalIdx].cluesPos = dom.calCluesPos.value;
+        saveAnimalsDraft();
+        if (state.calPreview) renderCalibration();
+      });
+
+      dom.calPreviewToggle.addEventListener("click", () => {
+        state.calPreview = !state.calPreview;
+        renderCalibration();
+      });
+
+      dom.calCloseBtn.addEventListener("click", closeCalibration);
+
+      function buildExportSnippet() {
+        return "const DEFAULT_ANIMALS = " + JSON.stringify(ANIMALS, null, 2) + ";";
+      }
+
+      async function copyExportSnippet() {
+        const snippet = buildExportSnippet();
+        let copied = false;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(snippet);
+            copied = true;
+          }
+        } catch (err) {
+          copied = false;
+        }
+        if (!copied) {
+          try {
+            const ta = document.createElement("textarea");
+            ta.value = snippet;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            copied = document.execCommand("copy");
+            document.body.removeChild(ta);
+          } catch (err) {
+            copied = false;
+          }
+        }
+        if (copied) {
+          showToast("Copied updated ANIMALS JS block!");
+        } else {
+          dom.exportTextarea.value = snippet;
+          dom.exportModal.classList.remove("hidden");
+        }
+      }
+
+      dom.calCopyBtn.addEventListener("click", copyExportSnippet);
+
+      dom.exportSelectCopyBtn.addEventListener("click", () => {
+        dom.exportTextarea.select();
+        try {
+          document.execCommand("copy");
+          showToast("Copied to clipboard!");
+        } catch (err) {
+          showToast("Press Ctrl+C to copy.");
+        }
+      });
+
+      dom.exportCloseBtn.addEventListener("click", () => {
+        dom.exportModal.classList.add("hidden");
+      });
+
+      dom.calResetBtn.addEventListener("click", () => {
+        try {
+          localStorage.removeItem(DRAFT_STORAGE_KEY);
+        } catch (err) {
+          // Safe ignore
+        }
+        ANIMALS = cloneData(DEFAULT_ANIMALS);
+        state.calAnimalIdx = 0;
+        renderCalibration();
+        showToast("Drafts reset to defaults");
+      });
+
+      /* ================= EVENT WIRING ================= */
+      dom.playBtn.addEventListener("click", startQuiz);
+      dom.drillAgainBtn.addEventListener("click", startQuiz);
+      dom.homeBtn.addEventListener("click", goHome);
+      dom.nextClueBtn.addEventListener("click", revealNextClue);
+      dom.replayBtn.addEventListener("click", replayVideo);
+      dom.nextAnimalBtn.addEventListener("click", advanceAnimal);
+      dom.hudCalBtn.addEventListener("click", openCalibration);
+      dom.startCalBtn.addEventListener("dblclick", openCalibration);
+      dom.startFsBtn.addEventListener("click", toggleFullscreen);
+      dom.quizFsBtn.addEventListener("click", toggleFullscreen);
+      dom.menuFsBtn.addEventListener("click", () => {
+        setMenuOpen(false);
+        toggleFullscreen();
+      });
+
+      dom.autoNextToggle.addEventListener("click", () => {
+        state.autoNext = !state.autoNext;
+        updateMenuStats();
+        if (state.phase === "reveal" && !state.videoFailed) {
+          dom.animalVideo.loop = !state.autoNext;
+        }
+      });
+
+      dom.qiSpeakBtn.addEventListener("click", () => {
+        if (!dom.factAudio.paused) {
+          stopFactAudio();
+        } else {
+          playFactAudio();
+        }
+      });
+
+      dom.qiHideBtn.addEventListener("click", () => {
+        clearTranslation();
+        stopFactAudio();
+        if (dockTimer) {
+          clearTimeout(dockTimer);
+          dockTimer = null;
+        }
+        state.infoHidden = true;
+        setRevealDocked(false, false);
+        syncInfoVisibility();
+      });
+
+      dom.qiShowBtn.addEventListener("click", () => {
+        state.infoHidden = false;
+        setRevealDocked(true, false);
+        syncInfoVisibility();
+      });
+
+      /* ================= KEYBOARD SHORTCUTS ================= */
+      window.addEventListener("keydown", (ev) => {
+        if (ev.ctrlKey && ev.shiftKey && ev.key.toLowerCase() === "e") {
+          ev.preventDefault();
+          toggleCalibration();
+          return;
+        }
+
+        if (ev.key === "Escape") {
+          if (!dom.exportModal.classList.contains("hidden")) {
+            dom.exportModal.classList.add("hidden");
+            return;
+          }
+          if (state.calOpen) {
+            closeCalibration();
+            return;
+          }
+          if (state.menuOpen) {
+            setMenuOpen(false);
+            return;
+          }
+        }
+
+        const tag = (ev.target && ev.target.tagName) ? ev.target.tagName.toLowerCase() : "";
+        if (tag === "input" || tag === "textarea" || tag === "select") return;
+        if (state.calOpen || state.screen !== "quiz") return;
+
+        if (state.phase === "clue") {
+          if (ev.key >= "1" && ev.key <= "4") {
+            const idx = Number(ev.key) - 1;
+            if (state.currentOptions[idx]) {
+              ev.preventDefault();
+              handleGuess(state.currentOptions[idx]);
+            }
+          } else if (ev.key === " " || ev.key.toLowerCase() === "c") {
+            ev.preventDefault();
+            revealNextClue();
+          }
+        } else if (state.phase === "reveal") {
+          if (ev.key === "Enter" || ev.key === "ArrowRight") {
+            ev.preventDefault();
+            advanceAnimal();
+          } else if (ev.key.toLowerCase() === "r") {
+            ev.preventDefault();
+            replayVideo();
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
