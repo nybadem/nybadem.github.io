@@ -46,13 +46,19 @@
 
     .app {
       position: relative;
-      width: 100vw;
+      width: 100%;
       height: 100vh;
       overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
       background: var(--bg);
+    }
+
+    @supports (height: 100dvh) {
+      .app {
+        height: 100dvh;
+      }
     }
 
     .hidden {
@@ -152,8 +158,8 @@
     }
 
     .crest-badge {
-      width: clamp(84px, 12vh, 116px);
-      height: clamp(84px, 12vh, 116px);
+      width: clamp(54px, 14vh, 116px);
+      height: clamp(54px, 14vh, 116px);
       border-radius: 50%;
       background: linear-gradient(145deg, var(--forest-mid), var(--forest));
       border: 3.5px solid var(--amber);
@@ -172,11 +178,11 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: clamp(6px, 1vh, 12px);
+      gap: clamp(4px, 1vh, 12px);
     }
 
     .start-title {
-      font-size: clamp(48px, 6vw, 86px);
+      font-size: clamp(30px, min(6vw, 10vh), 86px);
       font-weight: 900;
       letter-spacing: -0.03em;
       line-height: 1.02;
@@ -189,28 +195,33 @@
     }
 
     .start-sub {
-      font-size: clamp(22px, 2.2vw, 34px);
+      font-size: clamp(15px, min(2.2vw, 4.5vh), 34px);
       font-weight: 700;
       color: var(--amber-soft);
       letter-spacing: 0.01em;
     }
 
     .play-btn {
-      margin-top: clamp(8px, 1.5vh, 18px);
-      padding: clamp(18px, 2.4vh, 26px) clamp(56px, 7vw, 88px);
+      margin-top: clamp(6px, 1.5vh, 18px);
+      padding: clamp(10px, 2.2vh, 26px) clamp(32px, 6vw, 88px);
       border-radius: 999px;
       border: 3px solid #FFE291;
       background: linear-gradient(180deg, #F8CA56 0%, #E6A625 100%);
       color: #11201A;
-      font-size: clamp(26px, 2.5vw, 38px);
+      font-size: clamp(18px, min(2.5vw, 5.2vh), 38px);
       font-weight: 900;
       letter-spacing: 0.06em;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 16px;
+      gap: clamp(10px, 1.5vw, 16px);
       box-shadow: 0 14px 40px rgba(242, 184, 59, 0.4);
       transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .play-btn svg {
+      width: clamp(18px, min(2vw, 4.2vh), 28px);
+      height: clamp(18px, min(2vw, 4.2vh), 28px);
     }
 
     .play-btn:hover {
@@ -253,17 +264,30 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      padding:
+        env(safe-area-inset-top, 0px)
+        env(safe-area-inset-right, 0px)
+        env(safe-area-inset-bottom, 0px)
+        env(safe-area-inset-left, 0px);
       background: #070C0A;
       overflow: hidden;
     }
 
     .video-stage {
+      --u: min(1vw, 1.777778vh);
       position: relative;
       aspect-ratio: 16 / 9;
-      width: min(100vw, calc(100vh * 16 / 9));
-      height: min(100vh, calc(100vw * 9 / 16));
+      width: min(100%, calc((100vh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) * 16 / 9));
+      max-height: 100%;
       overflow: hidden;
       background: #070C0A;
+    }
+
+    @supports (height: 100dvh) {
+      .video-stage {
+        --u: min(1dvw, 1.777778dvh);
+        width: min(100%, calc((100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) * 16 / 9));
+      }
     }
 
     .backdrop-layer {
@@ -296,8 +320,8 @@
       z-index: 3;
       overflow: hidden;
       background: #070C0A;
-      transform-origin: 50% 96.5%;
-      transform: scale(1);
+      transform-origin: 50% 97.5%;
+      transform: translateX(0px) scale(1);
       border-radius: 0px;
       box-shadow: 0 0 0 0 rgba(242, 184, 59, 0);
       transition:
@@ -307,11 +331,11 @@
     }
 
     .video-frame.is-docked {
-      transform: scale(0.50);
-      border-radius: 26px;
+      transform: translateX(var(--dock-tx, 0px)) scale(var(--dock-scale, 0.52));
+      border-radius: clamp(14px, calc(var(--u) * 1.45), 28px);
       box-shadow:
-        0 24px 64px rgba(0, 0, 0, 0.72),
-        0 0 0 4px rgba(242, 184, 59, 0.58);
+        0 clamp(10px, calc(var(--u) * 1.2), 24px) clamp(24px, calc(var(--u) * 3.2), 64px) rgba(0, 0, 0, 0.72),
+        0 0 0 clamp(2.5px, calc(var(--u) * 0.28), 5px) rgba(242, 184, 59, 0.62);
     }
 
     .video-stage video,
@@ -391,13 +415,13 @@
     .cutout-badge {
       position: absolute;
       transform: translate(-20%, -20%);
-      width: clamp(30px, 2.5vw, 44px);
-      height: clamp(30px, 2.5vw, 44px);
+      width: clamp(18px, calc(var(--u) * 2.25), 44px);
+      height: clamp(18px, calc(var(--u) * 2.25), 44px);
       border-radius: 50%;
       background: var(--amber);
       color: #11201A;
-      border: 2.5px solid #FFFDF8;
-      font-size: clamp(16px, 1.35vw, 24px);
+      border: clamp(1.5px, calc(var(--u) * 0.16), 2.5px) solid #FFFDF8;
+      font-size: clamp(11px, calc(var(--u) * 1.2), 24px);
       font-weight: 900;
       display: flex;
       align-items: center;
@@ -420,13 +444,13 @@
     /* ================= FLOATING QUESTION TITLE ================= */
     .stage-question {
       position: absolute;
-      top: 2.1%;
+      top: 1.8%;
       left: 50%;
       transform: translateX(-50%);
       z-index: 20;
       pointer-events: auto;
       white-space: nowrap;
-      font-size: clamp(28px, 3vw, 48px);
+      font-size: clamp(13px, calc(var(--u) * 2.15), 42px);
       font-weight: 900;
       letter-spacing: 0.05em;
       color: var(--amber);
@@ -436,9 +460,9 @@
     }
 
     .stage-question.pos-left {
-      left: 2.5%;
+      left: 2%;
       transform: none;
-      font-size: clamp(22px, 2.35vw, 38px);
+      font-size: clamp(12px, calc(var(--u) * 1.85), 36px);
     }
 
     .stage-question.is-hidden {
@@ -454,31 +478,33 @@
     /* ================= FULLSCREEN & SUBTLE TEACHER MENU ================= */
     .corner-controls {
       position: absolute;
-      top: 2%;
-      right: 1.8%;
+      top: 1.6%;
+      right: 1.6%;
       z-index: 40;
       display: flex;
       flex-direction: column;
       align-items: flex-end;
-      gap: 8px;
+      gap: clamp(5px, calc(var(--u) * 0.5), 8px);
     }
 
     .corner-btn-row {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: clamp(6px, calc(var(--u) * 0.65), 10px);
     }
 
-    .start-fs-btn {
+    .menu-toggle-btn.start-fs-btn {
       position: fixed;
-      top: 20px;
-      right: 20px;
+      top: clamp(12px, 2.2vh, 20px);
+      right: clamp(12px, 2vw, 20px);
       z-index: 510;
+      width: clamp(38px, 4.2vw, 48px);
+      height: clamp(38px, 4.2vw, 48px);
     }
 
     .menu-toggle-btn {
-      width: clamp(42px, 3.2vw, 52px);
-      height: clamp(42px, 3.2vw, 52px);
+      width: clamp(30px, calc(var(--u) * 2.85), 52px);
+      height: clamp(30px, calc(var(--u) * 2.85), 52px);
       border-radius: 50%;
       border: 1.5px solid rgba(255, 253, 248, 0.35);
       background: rgba(10, 22, 18, 0.62);
@@ -492,6 +518,11 @@
       transition: opacity 0.15s ease, border-color 0.15s ease, background 0.15s ease;
     }
 
+    .menu-toggle-btn svg {
+      width: 54%;
+      height: 54%;
+    }
+
     .menu-toggle-btn:hover,
     .menu-toggle-btn.open {
       opacity: 1;
@@ -500,25 +531,25 @@
     }
 
     .teacher-menu {
-      min-width: 288px;
+      min-width: clamp(210px, calc(var(--u) * 19), 288px);
       background: rgba(10, 26, 21, 0.92);
       border: 2px solid rgba(242, 184, 59, 0.62);
-      border-radius: 18px;
-      padding: 12px;
+      border-radius: clamp(12px, calc(var(--u) * 1.15), 18px);
+      padding: clamp(8px, calc(var(--u) * 0.78), 12px);
       backdrop-filter: blur(12px);
       box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: clamp(5px, calc(var(--u) * 0.5), 8px);
     }
 
     .tm-stats {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 6px 10px 10px;
+      padding: clamp(4px, calc(var(--u) * 0.4), 6px) clamp(6px, calc(var(--u) * 0.65), 10px) clamp(6px, calc(var(--u) * 0.65), 10px);
       border-bottom: 1px solid rgba(255, 253, 248, 0.14);
-      font-size: 16px;
+      font-size: clamp(12px, calc(var(--u) * 1.05), 16px);
       font-weight: 800;
       color: var(--amber-soft);
     }
@@ -529,19 +560,19 @@
 
     .tm-btn {
       width: 100%;
-      padding: 11px 14px;
-      border-radius: 12px;
+      padding: clamp(7px, calc(var(--u) * 0.72), 11px) clamp(10px, calc(var(--u) * 0.9), 14px);
+      border-radius: clamp(8px, calc(var(--u) * 0.8), 12px);
       border: 1.5px solid rgba(255, 253, 248, 0.22);
       background: rgba(255, 253, 248, 0.08);
       color: var(--cream);
-      font-size: 15px;
+      font-size: clamp(12px, calc(var(--u) * 0.98), 15px);
       font-weight: 800;
       text-align: left;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: clamp(10px, calc(var(--u) * 1), 16px);
       transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
     }
 
@@ -560,31 +591,55 @@
     .clue-hud {
       position: absolute;
       z-index: 20;
-      max-width: 69%;
-      min-width: 48%;
       background: rgba(7, 14, 12, 0.80);
-      border: 2px solid rgba(242, 184, 59, 0.55);
-      border-radius: 20px;
-      padding: clamp(10px, 1.4vh, 18px) clamp(14px, 1.6vw, 24px);
+      border: clamp(1.5px, calc(var(--u) * 0.13), 2.5px) solid rgba(242, 184, 59, 0.55);
+      border-radius: clamp(10px, calc(var(--u) * 1.05), 20px);
+      padding: calc(var(--u) * 0.72) calc(var(--u) * 0.95);
       display: flex;
       flex-direction: column;
-      gap: clamp(8px, 1.1vh, 12px);
       backdrop-filter: blur(8px);
       box-shadow: 0 12px 34px rgba(0, 0, 0, 0.5);
       transition: opacity 0.35s ease, transform 0.35s ease;
     }
 
-    .clue-hud.pos-top-left { top: 10.5%; left: 2.5%; }
-    .clue-hud.pos-top-right {
-      top: 10.5%;
-      right: 2.2%;
-      max-width: 47%;
-      min-width: 42%;
+    .clue-hud.pos-top-left {
+      top: 10%;
+      left: 2%;
+      max-width: 66%;
+      min-width: 36%;
     }
-    .clue-hud.pos-top-right .clue-tag { font-size: clamp(16px, 1.5vw, 24px); }
-    .clue-hud.pos-top-right .clue-text { font-size: clamp(17px, 1.55vw, 25px); }
-    .clue-hud.pos-bottom-left { bottom: 14%; left: 2.5%; }
-    .clue-hud.pos-bottom-right { bottom: 14%; right: 2.5%; }
+    .clue-hud.pos-top-right {
+      top: 11.5%;
+      right: 2%;
+      max-width: 46%;
+      min-width: 34%;
+    }
+    .clue-hud.pos-left {
+      top: 11%;
+      left: 2%;
+      width: 33.5%;
+      max-width: 34%;
+      min-width: 0;
+    }
+    .clue-hud.pos-right {
+      top: 11.5%;
+      right: 2%;
+      width: 33.5%;
+      max-width: 34%;
+      min-width: 0;
+    }
+    .clue-hud.pos-bottom-left {
+      bottom: 12.5%;
+      left: 2%;
+      max-width: 60%;
+      min-width: 34%;
+    }
+    .clue-hud.pos-bottom-right {
+      bottom: 12.5%;
+      right: 2%;
+      max-width: 56%;
+      min-width: 34%;
+    }
 
     .clue-hud.hidden-reveal {
       opacity: 0;
@@ -595,17 +650,17 @@
     .clue-list {
       display: flex;
       flex-direction: column;
-      gap: clamp(6px, 0.9vh, 10px);
+      gap: calc(var(--u) * 0.45);
     }
 
     .clue-item {
       display: flex;
       align-items: baseline;
-      gap: 10px;
-      padding: clamp(5px, 0.8vh, 9px) clamp(10px, 1.1vw, 15px);
-      border-radius: 12px;
+      gap: calc(var(--u) * 0.55);
+      padding: calc(var(--u) * 0.42) calc(var(--u) * 0.78);
+      border-radius: clamp(7px, calc(var(--u) * 0.65), 12px);
       background: rgba(255, 253, 248, 0.06);
-      border-left: 4px solid rgba(242, 184, 59, 0.45);
+      border-left: clamp(2.5px, calc(var(--u) * 0.22), 4px) solid rgba(242, 184, 59, 0.45);
       animation: clueSlideIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
@@ -621,104 +676,85 @@
 
     .clue-tag {
       flex-shrink: 0;
-      font-size: clamp(18px, 1.7vw, 27px);
+      font-size: clamp(10.5px, calc(var(--u) * 1.45), 27px);
       font-weight: 900;
       color: var(--amber);
       white-space: nowrap;
     }
 
     .clue-text {
-      font-size: clamp(19px, 1.8vw, 29px);
+      font-size: clamp(11px, calc(var(--u) * 1.52), 28px);
       font-weight: 700;
       line-height: 1.24;
       color: var(--cream);
     }
 
-    .clue-hud-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
+    .clue-hud.pos-left .clue-tag,
+    .clue-hud.pos-right .clue-tag,
+    .clue-hud.pos-top-right .clue-tag {
+      font-size: clamp(10px, calc(var(--u) * 1.26), 23px);
     }
 
-    .clue-progress {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: clamp(15px, 1.35vw, 21px);
-      font-weight: 800;
-      color: var(--amber-soft);
+    .clue-hud.pos-left .clue-text,
+    .clue-hud.pos-right .clue-text,
+    .clue-hud.pos-top-right .clue-text {
+      font-size: clamp(10.5px, calc(var(--u) * 1.32), 24px);
     }
 
-    .clue-dot {
-      width: clamp(11px, 0.95vw, 15px);
-      height: clamp(11px, 0.95vw, 15px);
-      border-radius: 50%;
-      background: rgba(255, 253, 248, 0.22);
-      border: 1.5px solid rgba(242, 184, 59, 0.48);
-      transition: background 0.25s ease, transform 0.25s ease;
+    .clue-hud.is-compact {
+      padding: calc(var(--u) * 0.48) calc(var(--u) * 0.72);
     }
 
-    .clue-dot.active {
-      background: var(--amber);
-      transform: scale(1.15);
+    .clue-hud.is-compact .clue-list {
+      gap: calc(var(--u) * 0.32);
     }
 
-    .next-clue-btn {
-      padding: clamp(8px, 1.1vh, 12px) clamp(18px, 1.8vw, 28px);
-      border-radius: 999px;
-      border: 2.5px solid var(--amber);
-      background: linear-gradient(180deg, rgba(242, 184, 59, 0.28), rgba(242, 184, 59, 0.16));
-      color: var(--amber-soft);
-      font-size: clamp(18px, 1.6vw, 24px);
-      font-weight: 900;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      transition: background 0.14s ease, color 0.14s ease, transform 0.12s ease;
+    .clue-hud.is-compact .clue-item {
+      padding: calc(var(--u) * 0.3) calc(var(--u) * 0.56);
     }
 
-    .next-clue-btn:hover:not(:disabled) {
-      background: var(--amber);
-      color: #11201A;
+    .clue-hud.is-compact .clue-tag,
+    .clue-hud.is-compact .clue-text {
+      font-size: clamp(9.5px, calc(var(--u) * 1.18), 22px);
+      line-height: 1.18;
     }
 
-    .next-clue-btn:active:not(:disabled) { transform: scale(0.96); }
-
-    .next-clue-btn:disabled {
-      cursor: default;
-      opacity: 0.7;
-      border-color: rgba(242, 184, 59, 0.35);
-      background: rgba(255, 253, 248, 0.06);
-      color: var(--cream-muted);
-    }
-
-    /* ================= FLOATING BOTTOM OPTIONS ================= */
-    .options-dock {
+    /* ================= STATIC BOTTOM OPTIONS + NEXT CLUE BAR ================= */
+    .bottom-clue-bar {
       position: absolute;
-      left: 2.5%;
-      right: 2.5%;
-      bottom: 2.2%;
+      left: 2%;
+      right: 2%;
+      bottom: 1.8%;
       z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: calc(var(--u) * 1.1);
+    }
+
+    .options-dock {
+      flex: 1 1 auto;
+      min-width: 0;
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: clamp(12px, 1.6vw, 24px);
+      gap: calc(var(--u) * 0.95);
     }
 
     .option-btn {
-      height: clamp(60px, 9vh, 92px);
-      border-radius: 20px;
-      border: 3px solid var(--amber);
+      height: clamp(32px, calc(var(--u) * 4.5), 86px);
+      border-radius: clamp(10px, calc(var(--u) * 1.05), 20px);
+      border: clamp(1.8px, calc(var(--u) * 0.16), 3px) solid var(--amber);
       background: rgba(11, 26, 21, 0.90);
       color: var(--amber-soft);
-      font-size: clamp(23px, 2.3vw, 37px);
+      font-size: clamp(12.5px, calc(var(--u) * 1.9), 36px);
       font-weight: 900;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 0 16px;
+      padding: 0 calc(var(--u) * 0.6);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
       backdrop-filter: blur(6px);
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
       transition: transform 0.12s ease, background 0.14s ease, color 0.14s ease;
@@ -732,6 +768,105 @@
 
     .option-btn:active { transform: scale(0.97); }
 
+    .clue-bar-sep {
+      flex: 0 0 auto;
+      width: max(1.5px, calc(var(--u) * 0.14));
+      height: clamp(22px, calc(var(--u) * 3.1), 58px);
+      border-radius: 99px;
+      background: rgba(242, 184, 59, 0.32);
+    }
+
+    .next-clue-btn {
+      flex: 0 0 21%;
+      min-width: 0;
+      height: clamp(32px, calc(var(--u) * 4.5), 86px);
+      padding: 0 calc(var(--u) * 0.85);
+      border-radius: clamp(10px, calc(var(--u) * 1.05), 20px);
+      border: clamp(1.8px, calc(var(--u) * 0.16), 3px) solid #FFE291;
+      background: linear-gradient(180deg, #F8CA56 0%, #E6A625 100%);
+      color: #11201A;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: calc(var(--u) * 0.14);
+      box-shadow: 0 8px 24px rgba(242, 184, 59, 0.28);
+      transition: background 0.14s ease, color 0.14s ease, transform 0.12s ease, opacity 0.14s ease;
+    }
+
+    .next-clue-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(242, 184, 59, 0.42);
+    }
+
+    .next-clue-btn:active:not(:disabled) { transform: scale(0.96); }
+
+    .next-clue-btn:disabled {
+      cursor: default;
+      opacity: 0.78;
+      border-color: rgba(242, 184, 59, 0.35);
+      background: rgba(11, 26, 21, 0.72);
+      color: var(--cream-muted);
+      box-shadow: none;
+    }
+
+    .next-clue-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: calc(var(--u) * 0.45);
+      font-size: clamp(8.5px, calc(var(--u) * 0.82), 14px);
+      font-weight: 800;
+      line-height: 1;
+      opacity: 0.88;
+    }
+
+    .clue-dots-row {
+      display: inline-flex;
+      align-items: center;
+      gap: calc(var(--u) * 0.28);
+    }
+
+    .clue-dot {
+      width: clamp(5px, calc(var(--u) * 0.46), 9px);
+      height: clamp(5px, calc(var(--u) * 0.46), 9px);
+      border-radius: 50%;
+      background: rgba(17, 32, 26, 0.28);
+      border: 1px solid rgba(17, 32, 26, 0.55);
+      transition: background 0.25s ease, transform 0.25s ease;
+    }
+
+    .clue-dot.active {
+      background: #11201A;
+      border-color: #11201A;
+      transform: scale(1.12);
+    }
+
+    .next-clue-btn:disabled .clue-dot {
+      background: rgba(255, 253, 248, 0.2);
+      border-color: rgba(242, 184, 59, 0.45);
+    }
+
+    .next-clue-btn:disabled .clue-dot.active {
+      background: var(--amber);
+      border-color: var(--amber);
+    }
+
+    .next-clue-main {
+      display: inline-flex;
+      align-items: center;
+      gap: calc(var(--u) * 0.35);
+      font-size: clamp(11px, calc(var(--u) * 1.32), 24px);
+      font-weight: 900;
+      line-height: 1.05;
+      white-space: nowrap;
+    }
+
+    .nc-arrow {
+      width: clamp(11px, calc(var(--u) * 1.15), 21px);
+      height: clamp(11px, calc(var(--u) * 1.15), 21px);
+    }
+
     /* ================= REVEAL OVERLAY (2–3M READABLE) ================= */
     .reveal-hud {
       position: absolute;
@@ -742,8 +877,8 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 1.6% 3% 0;
-      gap: clamp(8px, 1.1vh, 14px);
+      padding: calc(var(--u) * 0.72) 2.5% 0;
+      gap: calc(var(--u) * 0.52);
       opacity: 0;
       transform: translateY(-10px);
       transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.1s, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.1s, visibility 0.4s;
@@ -763,16 +898,17 @@
 
     .feedback-banner {
       pointer-events: none;
-      padding: clamp(7px, 1.05vh, 12px) clamp(24px, 2.8vw, 40px);
+      max-width: 72%;
+      padding: calc(var(--u) * 0.34) calc(var(--u) * 1.65);
       border-radius: 999px;
-      font-size: clamp(22px, 2.3vw, 36px);
+      font-size: clamp(12px, calc(var(--u) * 1.62), 32px);
       font-weight: 900;
       display: inline-flex;
       align-items: center;
-      gap: 14px;
+      gap: calc(var(--u) * 0.72);
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
       backdrop-filter: blur(8px);
-      border: 2.5px solid rgba(255, 255, 255, 0.5);
+      border: clamp(1.5px, calc(var(--u) * 0.14), 2.5px) solid rgba(255, 255, 255, 0.5);
       text-align: center;
     }
 
@@ -789,27 +925,27 @@
     }
 
     .points-chip {
-      padding: 4px 14px;
+      padding: calc(var(--u) * 0.18) calc(var(--u) * 0.75);
       border-radius: 999px;
       background: var(--amber);
       color: #11201A;
-      font-size: clamp(16px, 1.45vw, 24px);
+      font-size: clamp(10px, calc(var(--u) * 1.15), 22px);
       font-weight: 900;
       white-space: nowrap;
     }
 
     .quick-info-overlay {
       pointer-events: none;
-      width: min(94%, 1520px);
+      width: min(94%, 1540px);
       background: rgba(10, 28, 22, 0.80);
-      border: 2.5px solid rgba(242, 184, 59, 0.88);
-      border-radius: 26px;
-      padding: clamp(12px, 1.65vh, 22px) clamp(20px, 2.5vw, 36px);
+      border: clamp(1.5px, calc(var(--u) * 0.14), 2.5px) solid rgba(242, 184, 59, 0.88);
+      border-radius: clamp(12px, calc(var(--u) * 1.25), 24px);
+      padding: calc(var(--u) * 0.72) calc(var(--u) * 1.45);
       backdrop-filter: blur(10px);
       box-shadow: 0 16px 42px rgba(0, 0, 0, 0.48);
       display: flex;
       flex-direction: column;
-      gap: clamp(8px, 1.15vh, 14px);
+      gap: calc(var(--u) * 0.5);
       opacity: 0;
       visibility: hidden;
       transform: translateY(-18px) scale(0.985);
@@ -829,18 +965,18 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: calc(var(--u) * 0.9);
     }
 
     .qi-top-actions {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: calc(var(--u) * 0.55);
       flex-shrink: 0;
     }
 
     .qi-animal-name {
-      font-size: clamp(30px, 3vw, 48px);
+      font-size: clamp(15px, calc(var(--u) * 2.25), 44px);
       font-weight: 900;
       color: var(--amber);
       line-height: 1;
@@ -849,19 +985,24 @@
 
     .qi-toggle-btn {
       flex-shrink: 0;
-      padding: clamp(7px, 1vh, 11px) clamp(16px, 1.6vw, 24px);
+      padding: clamp(3px, calc(var(--u) * 0.35), 9px) clamp(9px, calc(var(--u) * 1.0), 22px);
       border-radius: 999px;
-      border: 2px solid rgba(242, 184, 59, 0.65);
+      border: clamp(1.2px, calc(var(--u) * 0.11), 2px) solid rgba(242, 184, 59, 0.65);
       background: rgba(7, 12, 10, 0.55);
       color: var(--amber-soft);
-      font-size: clamp(15px, 1.3vw, 20px);
+      font-size: clamp(10.5px, calc(var(--u) * 1.1), 20px);
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: calc(var(--u) * 0.4);
       transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .qi-toggle-btn svg {
+      width: clamp(12px, calc(var(--u) * 1.05), 20px);
+      height: clamp(12px, calc(var(--u) * 1.05), 20px);
     }
 
     .qi-toggle-btn.speaking {
@@ -890,21 +1031,21 @@
     .qi-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: clamp(8px, 1.2vw, 16px);
+      gap: calc(var(--u) * 0.72);
     }
 
     .qi-cell {
       background: rgba(255, 253, 248, 0.10);
       border: 1.5px solid rgba(255, 253, 248, 0.22);
-      border-radius: 16px;
-      padding: clamp(8px, 1.2vh, 14px) clamp(12px, 1.3vw, 18px);
+      border-radius: clamp(8px, calc(var(--u) * 0.8), 16px);
+      padding: calc(var(--u) * 0.4) calc(var(--u) * 0.75);
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: calc(var(--u) * 0.15);
     }
 
     .qi-k {
-      font-size: clamp(13px, 1.05vw, 17px);
+      font-size: clamp(8.5px, calc(var(--u) * 0.82), 16px);
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.04em;
@@ -912,15 +1053,15 @@
     }
 
     .qi-v {
-      font-size: clamp(18px, 1.75vw, 27px);
+      font-size: clamp(10.5px, calc(var(--u) * 1.42), 26px);
       font-weight: 900;
       color: var(--cream);
       line-height: 1.15;
     }
 
     .qi-fact {
-      font-size: clamp(20px, 2vw, 31px);
-      line-height: 1.32;
+      font-size: clamp(11.5px, calc(var(--u) * 1.56), 30px);
+      line-height: 1.26;
       font-weight: 700;
       color: var(--cream);
       text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
@@ -929,15 +1070,15 @@
     .qi-show-btn {
       pointer-events: none;
       position: absolute;
-      top: 2.2%;
-      left: 2.2%;
+      top: 1.8%;
+      left: 1.8%;
       z-index: 26;
-      padding: clamp(9px, 1.2vh, 14px) clamp(18px, 1.8vw, 26px);
+      padding: clamp(5px, calc(var(--u) * 0.65), 14px) clamp(12px, calc(var(--u) * 1.3), 26px);
       border-radius: 999px;
-      border: 2px solid var(--amber);
+      border: clamp(1.5px, calc(var(--u) * 0.13), 2px) solid var(--amber);
       background: rgba(10, 28, 22, 0.85);
       color: var(--amber-soft);
-      font-size: clamp(16px, 1.45vw, 22px);
+      font-size: clamp(11px, calc(var(--u) * 1.2), 22px);
       font-weight: 800;
       cursor: pointer;
       backdrop-filter: blur(8px);
@@ -952,36 +1093,41 @@
     /* ================= FLOATING REVEAL ACTIONS ================= */
     .reveal-actions-float {
       position: absolute;
-      right: 2.2%;
-      bottom: 3.4%;
+      right: 2%;
+      bottom: 2.6%;
       z-index: 26;
       display: flex;
       flex-direction: column;
       align-items: stretch;
-      gap: clamp(10px, 1.3vh, 16px);
+      gap: calc(var(--u) * 0.65);
     }
 
     .action-btn {
-      height: clamp(54px, 7.6vh, 76px);
-      padding: 0 clamp(22px, 2.2vw, 34px);
+      height: clamp(30px, calc(var(--u) * 3.7), 72px);
+      padding: 0 clamp(12px, calc(var(--u) * 1.55), 32px);
       border-radius: 999px;
-      font-size: clamp(18px, 1.7vw, 26px);
+      font-size: clamp(11.5px, calc(var(--u) * 1.38), 26px);
       font-weight: 900;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
+      gap: calc(var(--u) * 0.45);
       white-space: nowrap;
       backdrop-filter: blur(8px);
       transition: transform 0.12s ease, background 0.14s ease;
+    }
+
+    .action-btn svg {
+      width: clamp(12px, calc(var(--u) * 1.15), 22px);
+      height: clamp(12px, calc(var(--u) * 1.15), 22px);
     }
 
     .action-btn:active { transform: scale(0.96); }
 
     .action-btn.secondary {
       background: rgba(10, 26, 21, 0.84);
-      border: 2.5px solid rgba(255, 253, 248, 0.65);
+      border: clamp(1.5px, calc(var(--u) * 0.14), 2.5px) solid rgba(255, 253, 248, 0.65);
       color: var(--cream);
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
     }
@@ -993,9 +1139,9 @@
 
     .action-btn.primary {
       background: linear-gradient(180deg, #F8CA56 0%, #E6A625 100%);
-      border: 2.5px solid #FFE291;
+      border: clamp(1.5px, calc(var(--u) * 0.14), 2.5px) solid #FFE291;
       color: #11201A;
-      font-size: clamp(20px, 1.85vw, 28px);
+      font-size: clamp(12px, calc(var(--u) * 1.48), 28px);
       box-shadow: 0 10px 28px rgba(242, 184, 59, 0.4);
     }
 
@@ -1039,18 +1185,18 @@
       width: min(620px, 92vw);
       background: linear-gradient(160deg, #16382E, #0E221C);
       border: 3px solid var(--amber);
-      border-radius: 28px;
-      padding: 40px 44px;
+      border-radius: clamp(18px, 3vw, 28px);
+      padding: clamp(16px, 4.5vh, 40px) clamp(20px, 4vw, 44px);
       text-align: center;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 22px;
+      gap: clamp(10px, 2.6vh, 22px);
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
     }
 
     .summary-card h2 {
-      font-size: clamp(36px, 3.6vw, 48px);
+      font-size: clamp(24px, min(3.6vw, 7vh), 48px);
       font-weight: 900;
       color: var(--amber);
     }
@@ -1059,24 +1205,24 @@
       width: 100%;
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 16px;
+      gap: clamp(10px, 2vw, 16px);
     }
 
     .stat-box {
       background: rgba(7, 12, 10, 0.45);
       border: 1.5px solid rgba(242, 184, 59, 0.35);
-      border-radius: 18px;
-      padding: 18px;
+      border-radius: clamp(12px, 2vw, 18px);
+      padding: clamp(10px, 2.5vh, 18px);
     }
 
     .stat-val {
-      font-size: 40px;
+      font-size: clamp(24px, min(3.4vw, 7vh), 42px);
       font-weight: 900;
       color: var(--cream);
     }
 
     .stat-lbl {
-      font-size: 16px;
+      font-size: clamp(12px, min(1.5vw, 3.2vh), 17px);
       font-weight: 700;
       color: var(--amber-soft);
       margin-top: 4px;
@@ -1252,10 +1398,12 @@
       pointer-events: none;
     }
 
-    .cal-preview-clue-hud.pos-top-left { top: 10.5%; left: 2.5%; }
-    .cal-preview-clue-hud.pos-top-right { top: 10.5%; right: 2.5%; }
-    .cal-preview-clue-hud.pos-bottom-left { bottom: 14%; left: 2.5%; }
-    .cal-preview-clue-hud.pos-bottom-right { bottom: 14%; right: 2.5%; }
+    .cal-preview-clue-hud.pos-top-left { top: 10%; left: 2%; }
+    .cal-preview-clue-hud.pos-top-right { top: 11.5%; right: 2%; max-width: 46%; }
+    .cal-preview-clue-hud.pos-left { top: 11%; left: 2%; width: 33.5%; max-width: 34%; }
+    .cal-preview-clue-hud.pos-right { top: 11.5%; right: 2%; width: 33.5%; max-width: 34%; }
+    .cal-preview-clue-hud.pos-bottom-left { bottom: 12.5%; left: 2%; }
+    .cal-preview-clue-hud.pos-bottom-right { bottom: 12.5%; right: 2%; }
 
     .cal-sidebar {
       min-height: 0;
@@ -1444,15 +1592,15 @@
     #toast {
       position: fixed;
       left: 50%;
-      bottom: 110px;
+      bottom: clamp(54px, 12vh, 110px);
       transform: translateX(-50%) translateY(16px);
       z-index: 950;
       background: rgba(14, 34, 28, 0.96);
       border: 2px solid var(--amber);
       color: var(--amber-soft);
-      padding: 12px 24px;
+      padding: clamp(8px, 1.5vh, 12px) clamp(16px, 2.4vw, 24px);
       border-radius: 999px;
-      font-size: 16px;
+      font-size: clamp(13px, min(1.8vw, 3vh), 16px);
       font-weight: 800;
       opacity: 0;
       pointer-events: none;
@@ -1506,12 +1654,12 @@
     #trBubble {
       position: absolute;
       z-index: 55;
-      max-width: min(560px, 86%);
-      min-width: 140px;
+      max-width: min(560px, 88%);
+      min-width: clamp(110px, calc(var(--u) * 14), 160px);
       background: rgba(8, 22, 18, 0.96);
-      border: 2.5px solid var(--amber);
-      border-radius: 16px;
-      padding: 10px 18px 14px;
+      border: clamp(1.5px, calc(var(--u) * 0.14), 2.5px) solid var(--amber);
+      border-radius: clamp(10px, calc(var(--u) * 0.95), 16px);
+      padding: clamp(7px, calc(var(--u) * 0.7), 12px) clamp(11px, calc(var(--u) * 1.25), 18px) clamp(9px, calc(var(--u) * 0.9), 15px);
       box-shadow: 0 16px 40px rgba(0, 0, 0, 0.68);
       backdrop-filter: blur(10px);
       display: flex;
@@ -1568,7 +1716,7 @@
     }
 
     .tr-bubble-text {
-      font-size: clamp(20px, 1.95vw, 29px);
+      font-size: clamp(12.5px, calc(var(--u) * 1.65), 29px);
       font-weight: 800;
       line-height: 1.24;
       color: var(--amber-soft);
@@ -1576,12 +1724,12 @@
 
     .tr-expand-btn {
       flex-shrink: 0;
-      padding: 5px 11px;
+      padding: clamp(3px, calc(var(--u) * 0.32), 6px) clamp(8px, calc(var(--u) * 0.72), 12px);
       border-radius: 999px;
       border: 1.5px solid rgba(242, 184, 59, 0.6);
       background: rgba(242, 184, 59, 0.14);
       color: var(--amber);
-      font-size: clamp(12px, 1.05vw, 15px);
+      font-size: clamp(10px, calc(var(--u) * 0.92), 15px);
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
@@ -1783,24 +1931,29 @@
         <!-- FLOATING CLUE OVERLAY -->
         <aside class="clue-hud pos-top-left" id="clueHud" aria-live="polite">
           <div class="clue-list" id="clueList"></div>
-          <div class="clue-hud-footer">
-            <div class="clue-progress">
-              <span class="clue-dot active" id="dot0"></span>
-              <span class="clue-dot" id="dot1"></span>
-              <span class="clue-dot" id="dot2"></span>
-              <span id="clueCountText">Clue 1 / 3</span>
-            </div>
-            <button type="button" class="next-clue-btn" id="nextClueBtn">
-              Next Clue
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="9 18 15 12 9 6"></polyline>
-              </svg>
-            </button>
-          </div>
         </aside>
 
-        <!-- FLOATING BOTTOM ANSWER OPTIONS -->
-        <div class="options-dock" id="optionsGrid"></div>
+        <!-- STATIC BOTTOM OPTIONS + NEXT CLUE BAR -->
+        <div class="bottom-clue-bar" id="bottomClueBar">
+          <div class="options-dock" id="optionsGrid"></div>
+          <div class="clue-bar-sep" aria-hidden="true"></div>
+          <button type="button" class="next-clue-btn" id="nextClueBtn">
+            <span class="next-clue-meta">
+              <span class="clue-dots-row" aria-hidden="true">
+                <span class="clue-dot active" id="dot0"></span>
+                <span class="clue-dot" id="dot1"></span>
+                <span class="clue-dot" id="dot2"></span>
+              </span>
+              <span class="next-clue-count" id="clueCountText">1 / 3</span>
+            </span>
+            <span class="next-clue-main" id="nextClueLabel">
+              Next Clue
+              <svg class="nc-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </span>
+          </button>
+        </div>
 
         <!-- LARGE REVEAL OVERLAY -->
         <div class="reveal-hud" id="revealHud" aria-live="polite">
@@ -1961,8 +2114,11 @@
           <div class="cal-field">
             <label class="cal-label" for="calCluesPos">Clue Box Corner</label>
             <select id="calCluesPos" class="cal-select">
+              <option value="auto">Auto (Avoid Cutouts)</option>
               <option value="top-left">Top Left</option>
+              <option value="left">Left Column</option>
               <option value="top-right">Top Right</option>
+              <option value="right">Right Column</option>
               <option value="bottom-left">Bottom Left</option>
               <option value="bottom-right">Bottom Right</option>
             </select>
@@ -2207,7 +2363,7 @@
           nameTr: "Deve kuşu",
           video: "./videos/ostrich.mp4",
           audio: "./audio/ostrich.wav",
-          cluesPos: "top-right",
+          cluesPos: "left",
           options: ["Ostrich", "Eagle", "Penguin", "Owl"],
           clues: [
             {
@@ -2299,7 +2455,7 @@
         }
       ];
 
-      const DRAFT_STORAGE_KEY = "apquiz_animals_draft_v4";
+      const DRAFT_STORAGE_KEY = "apquiz_animals_draft_v5";
 
       function cloneData(obj) {
         return JSON.parse(JSON.stringify(obj));
@@ -2392,9 +2548,11 @@
         homeBtn: $("homeBtn"),
         clueHud: $("clueHud"),
         clueList: $("clueList"),
+        bottomClueBar: $("bottomClueBar"),
         clueDots: [$("dot0"), $("dot1"), $("dot2")],
         clueCountText: $("clueCountText"),
         nextClueBtn: $("nextClueBtn"),
+        nextClueLabel: $("nextClueLabel"),
         optionsGrid: $("optionsGrid"),
         revealHud: $("revealHud"),
         feedbackBanner: $("feedbackBanner"),
@@ -2579,9 +2737,39 @@
         }
       }
 
-      document.addEventListener("fullscreenchange", syncFullscreenUI);
-      document.addEventListener("webkitfullscreenchange", syncFullscreenUI);
+      document.addEventListener("fullscreenchange", () => {
+        syncFullscreenUI();
+        requestAnimationFrame(syncStageScale);
+      });
+      document.addEventListener("webkitfullscreenchange", () => {
+        syncFullscreenUI();
+        requestAnimationFrame(syncStageScale);
+      });
       syncFullscreenUI();
+
+      /* ================= STAGE PROPORTIONAL SCALE SYNC ================= */
+      function syncStageScale() {
+        if (!dom.videoStage) return;
+        const rect = dom.videoStage.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        dom.videoStage.style.setProperty("--u", (rect.width / 100).toFixed(3) + "px");
+        if (state.screen === "quiz") {
+          if (state.phase === "clue") {
+            positionClueHudSafely(currentAnimal());
+          } else if (state.phase === "reveal" && state.videoDocked && !state.infoHidden) {
+            syncDockedVideoLayout();
+          }
+        }
+      }
+
+      if (typeof ResizeObserver !== "undefined") {
+        const stageResizeObserver = new ResizeObserver(() => {
+          syncStageScale();
+        });
+        stageResizeObserver.observe(dom.videoStage);
+      }
+      window.addEventListener("resize", () => requestAnimationFrame(syncStageScale));
+      window.addEventListener("orientationchange", () => setTimeout(syncStageScale, 120));
 
       /* ================= TAP-TO-TRANSLATE (EN -> TR, 4S AUTO-FADE) ================= */
       let trFadeTimer = null;
@@ -2888,14 +3076,126 @@
         }
       }
 
-      function renderClueHud(animal) {
-        const pos = animal.cluesPos || "top-left";
-        dom.clueHud.className = "clue-hud pos-" + pos;
-        dom.stageQuestion.classList.toggle("pos-left", pos === "top-right");
+      const CLUE_POS_ZONES = ["top-left", "left", "top-right", "right", "bottom-left", "bottom-right"];
+
+      function rectsOverlapArea(a, b) {
+        const ix = Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left));
+        const iy = Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+        return ix * iy;
+      }
+
+      function elToStagePctRect(el, stageRect, pad) {
+        if (!el || stageRect.width <= 0 || stageRect.height <= 0) return null;
+        const r = el.getBoundingClientRect();
+        if (r.width <= 0 || r.height <= 0) return null;
+        const p = pad || 0;
+        return {
+          left: ((r.left - stageRect.left) / stageRect.width) * 100 - p,
+          top: ((r.top - stageRect.top) / stageRect.height) * 100 - p,
+          right: ((r.right - stageRect.left) / stageRect.width) * 100 + p,
+          bottom: ((r.bottom - stageRect.top) / stageRect.height) * 100 + p
+        };
+      }
+
+      function positionStageQuestion(animal) {
+        const topCenterZone = { left: 24, top: 0, right: 76, bottom: 10.5 };
+        let centerBlocked = false;
+        if (animal && Array.isArray(animal.clues)) {
+          for (let i = 0; i < animal.clues.length; i++) {
+            const c = cropToRect(animal.clues[i].crop);
+            const padded = {
+              left: c.x - 1.5,
+              top: c.y - 2.5,
+              right: c.x + c.width + 1.5,
+              bottom: c.y + c.height + 1.5
+            };
+            if (rectsOverlapArea(padded, topCenterZone) > 0) {
+              centerBlocked = true;
+              break;
+            }
+          }
+        }
+        dom.stageQuestion.classList.toggle("pos-left", centerBlocked);
+      }
+
+      function positionClueHudSafely(animal) {
+        if (!animal || state.phase !== "clue") return;
+        positionStageQuestion(animal);
+
+        const stageRect = dom.videoStage.getBoundingClientRect();
+        if (stageRect.width <= 0 || stageRect.height <= 0) {
+          const fallbackPos = CLUE_POS_ZONES.includes(animal.cluesPos) ? animal.cluesPos : "top-left";
+          dom.clueHud.className = "clue-hud pos-" + fallbackPos;
+          return;
+        }
+
+        const obstacles = [];
+        for (let i = 0; i <= state.clueIndex; i++) {
+          if (!animal.clues[i]) continue;
+          const c = cropToRect(animal.clues[i].crop);
+          obstacles.push({
+            left: c.x - 1.8,
+            top: c.y - 2.2,
+            right: c.x + c.width + 1.5,
+            bottom: c.y + c.height + 1.5
+          });
+        }
+
+        const qRect = elToStagePctRect(dom.stageQuestion, stageRect, 1.0);
+        if (qRect) obstacles.push(qRect);
+        const cornerRow = dom.teacherMenuWrap.querySelector(".corner-btn-row");
+        const cRect = elToStagePctRect(cornerRow, stageRect, 1.0);
+        if (cRect) obstacles.push(cRect);
+        const bRect = elToStagePctRect(dom.bottomClueBar, stageRect, 1.0);
+        if (bRect) obstacles.push(bRect);
+
+        const pref = animal.cluesPos;
+        const candidates = CLUE_POS_ZONES.includes(pref)
+          ? [pref, ...CLUE_POS_ZONES.filter((z) => z !== pref)]
+          : CLUE_POS_ZONES.slice();
+
+        const prevTransition = dom.clueHud.style.transition;
+        dom.clueHud.style.transition = "none";
+
+        let best = { pos: candidates[0], compact: false, score: Infinity };
+        for (let pass = 0; pass < 2; pass++) {
+          const compact = pass === 1;
+          for (let j = 0; j < candidates.length; j++) {
+            const pos = candidates[j];
+            dom.clueHud.className = "clue-hud pos-" + pos + (compact ? " is-compact" : "");
+            const box = elToStagePctRect(dom.clueHud, stageRect, 0);
+            if (!box) continue;
+
+            let score = 0;
+            for (let k = 0; k < obstacles.length; k++) {
+              score += rectsOverlapArea(box, obstacles[k]);
+            }
+            const clipLeft = Math.max(0, 0.5 - box.left);
+            const clipRight = Math.max(0, box.right - 99.5);
+            const clipTop = Math.max(0, 0.5 - box.top);
+            const clipBottom = Math.max(0, box.bottom - 99.5);
+            score += (clipLeft + clipRight + clipTop + clipBottom) * 50;
+
+            if (score < best.score) {
+              best = { pos, compact, score };
+            }
+            if (score === 0) {
+              best = { pos, compact, score: 0 };
+              break;
+            }
+          }
+          if (best.score === 0) break;
+        }
+
+        dom.clueHud.className = "clue-hud pos-" + best.pos + (best.compact ? " is-compact" : "");
         if (state.phase === "reveal") {
           dom.clueHud.classList.add("hidden-reveal");
         }
+        void dom.clueHud.offsetWidth;
+        dom.clueHud.style.transition = prevTransition;
+      }
 
+      function renderClueHud(animal) {
         while (dom.clueList.children.length > state.clueIndex + 1) {
           dom.clueList.removeChild(dom.clueList.lastChild);
         }
@@ -2919,16 +3219,18 @@
         for (let i = 0; i < 3; i++) {
           dom.clueDots[i].classList.toggle("active", i <= state.clueIndex);
         }
-        dom.clueCountText.textContent = "Clue " + (state.clueIndex + 1) + " / 3";
+        dom.clueCountText.textContent = (state.clueIndex + 1) + " / 3";
 
         if (state.clueIndex >= 2) {
           dom.nextClueBtn.disabled = true;
-          dom.nextClueBtn.textContent = "All 3 Clues Shown";
+          dom.nextClueLabel.textContent = "All Clues";
         } else {
           dom.nextClueBtn.disabled = false;
-          dom.nextClueBtn.innerHTML =
-            'Next Clue <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>';
+          dom.nextClueLabel.innerHTML =
+            'Next Clue <svg class="nc-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>';
         }
+
+        positionClueHudSafely(animal);
       }
 
       function renderOptions() {
@@ -3022,8 +3324,46 @@
         stopBackdropLoop();
       }
 
+      function syncDockedVideoLayout() {
+        const stageRect = dom.videoStage.getBoundingClientRect();
+        if (stageRect.width <= 0 || stageRect.height <= 0) return;
+
+        const infoBottom = Math.ceil(dom.quickInfoOverlay.offsetTop + dom.quickInfoOverlay.offsetHeight);
+        const topGap = Math.max(8, stageRect.height * 0.028);
+        const maxScaleVert = 1 - (infoBottom + topGap) / (0.975 * stageRect.height);
+        let scale = clamp(maxScaleVert, 0.34, 0.56);
+        let tx = 0;
+
+        const actionsRect = dom.revealActions.getBoundingClientRect();
+        if (actionsRect.width > 0 && actionsRect.height > 0) {
+          const actionsLeftInStage = actionsRect.left - stageRect.left;
+          const sideGap = Math.max(10, stageRect.width * 0.022);
+          const leftMargin = stageRect.width * 0.025;
+          const maxRight = actionsLeftInStage - sideGap;
+          const vidW = stageRect.width * scale;
+          const centeredRight = stageRect.width / 2 + vidW / 2;
+
+          if (centeredRight > maxRight) {
+            const availW = maxRight - leftMargin;
+            if (vidW <= availW) {
+              tx = maxRight - centeredRight;
+            } else {
+              scale = clamp(availW / stageRect.width, 0.30, scale);
+              const newW = stageRect.width * scale;
+              tx = (leftMargin + newW / 2) - stageRect.width / 2;
+            }
+          }
+        }
+
+        dom.videoFrame.style.setProperty("--dock-scale", scale.toFixed(4));
+        dom.videoFrame.style.setProperty("--dock-tx", Math.round(tx) + "px");
+      }
+
       function setRevealDocked(docked, instant) {
         state.videoDocked = docked;
+        if (docked) {
+          syncDockedVideoLayout();
+        }
         if (instant) {
           dom.videoFrame.style.transition = "none";
         }
@@ -3070,6 +3410,7 @@
         dom.startScreen.classList.add("hidden");
         dom.summaryScreen.classList.add("hidden");
         dom.quizScreen.classList.remove("hidden");
+        syncStageScale();
 
         loadRound();
       }
@@ -3150,11 +3491,11 @@
         dom.maskOverlay.classList.remove("revealed");
         dom.cutoutBadgesWrap.classList.remove("revealed");
         renderSinglePhrase(dom.stageQuestion, "WHAT ANIMAL IS IT?", "Bu hangi hayvan?");
-        dom.stageQuestion.classList.toggle("pos-left", (animal.cluesPos || "top-left") === "top-right");
+        positionStageQuestion(animal);
         dom.stageQuestion.classList.remove("is-hidden");
         dom.revealHud.classList.remove("open");
         dom.revealActions.classList.add("hidden");
-        dom.optionsGrid.classList.remove("hidden");
+        dom.bottomClueBar.classList.remove("hidden");
         dom.videoProgressTrack.classList.remove("open");
         dom.videoProgressFill.style.width = "0%";
         syncInfoVisibility();
@@ -3167,7 +3508,10 @@
 
         syncMaskCutouts(animal, -1);
         requestAnimationFrame(() => {
-          requestAnimationFrame(() => syncMaskCutouts(animal, 0));
+          requestAnimationFrame(() => {
+            syncMaskCutouts(animal, 0);
+            positionClueHudSafely(animal);
+          });
         });
       }
 
@@ -3223,7 +3567,7 @@
 
         renderQuickInfo(animal);
         updateNextLabel();
-        dom.optionsGrid.classList.add("hidden");
+        dom.bottomClueBar.classList.add("hidden");
         dom.revealActions.classList.remove("hidden");
         dom.revealHud.classList.add("open");
         dom.videoProgressTrack.classList.add("open");
